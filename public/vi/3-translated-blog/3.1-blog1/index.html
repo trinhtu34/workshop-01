@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="vi" class="js csstransforms3d">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Hugo 0.148.2">
+    <meta name="description" content="">
+<meta name="author" content="trinhngoctu007@gmail.com">
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+
+    <title>Bài 1 :: Triển khai theo Blue-Green với Lambda và Step Functions</title>
+
+    
+    <link href="/css/nucleus.css?1758520064" rel="stylesheet">
+    <link href="/css/fontawesome-all.min.css?1758520064" rel="stylesheet">
+    <link href="/css/hybrid.css?1758520064" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1758520064" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1758520064" rel="stylesheet">
+    <link href="/css/auto-complete.css?1758520064" rel="stylesheet">
+    <link href="/css/atom-one-dark-reasonable.css?1758520064" rel="stylesheet">
+    <link href="/css/theme.css?1758520064" rel="stylesheet">
+    <link href="/css/hugo-theme.css?1758520064" rel="stylesheet">
+    
+    <link href="/css/theme-workshop.css?1758520064" rel="stylesheet">
+    
+    
+
+    <script src="/js/jquery-3.3.1.min.js?1758520064"></script>
+
+    <style>
+      :root #header + #content > #left > #rlblock_left{
+          display:none !important;
+      }
+      
+    </style>
+    
+  </head>
+  <body class="" data-url="/vi/3-translated-blog/3.1-blog1/">
+    <nav id="sidebar"
+  class="showVisitedLinks">
+
+  
+  
+  <div id="header-wrapper">
+    <div id="header">
+      <a id="logo" href="/">
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff;}.cls-2{fill:#f90;fill-rule:evenodd;}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09,10.85a4.7,4.7,0,0,0,.19,1.48,7.73,7.73,0,0,0,.54,1.19.77.77,0,0,1,.12.38.64.64,0,0,1-.32.49l-1,.7a.83.83,0,0,1-.44.15.69.69,0,0,1-.49-.23,3.8,3.8,0,0,1-.6-.77q-.25-.42-.51-1a6.14,6.14,0,0,1-4.89,2.3,4.54,4.54,0,0,1-3.32-1.19,4.27,4.27,0,0,1-1.22-3.2A4.28,4.28,0,0,1,3.61,7.75,6.06,6.06,0,0,1,7.69,6.46a12.47,12.47,0,0,1,1.76.13q.92.13,1.91.36V5.73a3.65,3.65,0,0,0-.79-2.66A3.81,3.81,0,0,0,7.86,2.3a7.71,7.71,0,0,0-1.79.22,12.78,12.78,0,0,0-1.79.57,4.55,4.55,0,0,1-.58.22l-.26,0q-.35,0-.35-.52V2a1.09,1.09,0,0,1,.12-.58,1.2,1.2,0,0,1,.47-.35A10.88,10.88,0,0,1,5.77.32,10.19,10.19,0,0,1,8.36,0a6,6,0,0,1,4.35,1.35,5.49,5.49,0,0,1,1.38,4.09ZM7.34,13.38a5.36,5.36,0,0,0,1.72-.31A3.63,3.63,0,0,0,10.63,12,2.62,2.62,0,0,0,11.19,11a5.63,5.63,0,0,0,.16-1.44v-.7a14.35,14.35,0,0,0-1.53-.28,12.37,12.37,0,0,0-1.56-.1,3.84,3.84,0,0,0-2.47.67A2.34,2.34,0,0,0,5,11a2.35,2.35,0,0,0,.61,1.76A2.4,2.4,0,0,0,7.34,13.38Zm13.35,1.8a1,1,0,0,1-.64-.16,1.3,1.3,0,0,1-.35-.65L15.81,1.51a3,3,0,0,1-.15-.67.36.36,0,0,1,.41-.41H17.7a1,1,0,0,1,.65.16,1.4,1.4,0,0,1,.33.65l2.79,11,2.59-11A1.17,1.17,0,0,1,24.39.6a1.1,1.1,0,0,1,.67-.16H26.4a1.1,1.1,0,0,1,.67.16,1.17,1.17,0,0,1,.32.65L30,12.39,32.88,1.25A1.39,1.39,0,0,1,33.22.6a1,1,0,0,1,.65-.16h1.54a.36.36,0,0,1,.41.41,1.36,1.36,0,0,1,0,.26,3.64,3.64,0,0,1-.12.41l-4,12.86a1.3,1.3,0,0,1-.35.65,1,1,0,0,1-.64.16H29.25a1,1,0,0,1-.67-.17,1.26,1.26,0,0,1-.32-.67L25.67,3.64,23.11,14.34a1.26,1.26,0,0,1-.32.67,1,1,0,0,1-.67.17Zm21.36.44a11.28,11.28,0,0,1-2.56-.29,7.44,7.44,0,0,1-1.92-.67,1,1,0,0,1-.61-.93v-.84q0-.52.38-.52a.9.9,0,0,1,.31.06l.42.17a8.77,8.77,0,0,0,1.83.58,9.78,9.78,0,0,0,2,.2,4.48,4.48,0,0,0,2.43-.55,1.76,1.76,0,0,0,.86-1.57,1.61,1.61,0,0,0-.45-1.16A4.29,4.29,0,0,0,43,9.22l-2.41-.76A5.15,5.15,0,0,1,38,6.78a3.94,3.94,0,0,1-.83-2.41,3.7,3.7,0,0,1,.45-1.85,4.47,4.47,0,0,1,1.19-1.37A5.27,5.27,0,0,1,40.51.29,7.4,7.4,0,0,1,42.6,0a8.87,8.87,0,0,1,1.12.07q.57.07,1.08.19t.95.26a4.27,4.27,0,0,1,.7.29,1.59,1.59,0,0,1,.49.41.94.94,0,0,1,.15.55v.79q0,.52-.38.52a1.76,1.76,0,0,1-.64-.2,7.74,7.74,0,0,0-3.2-.64,4.37,4.37,0,0,0-2.21.47,1.6,1.6,0,0,0-.79,1.48,1.58,1.58,0,0,0,.49,1.18,4.94,4.94,0,0,0,1.83.92L44.55,7a5.08,5.08,0,0,1,2.57,1.6A3.76,3.76,0,0,1,47.9,11a4.21,4.21,0,0,1-.44,1.93,4.4,4.4,0,0,1-1.21,1.47,5.43,5.43,0,0,1-1.85.93A8.25,8.25,0,0,1,42.05,15.62Z"></path><path class="cls-2" d="M45.19,23.81C39.72,27.85,31.78,30,25,30A36.64,36.64,0,0,1,.22,20.57c-.51-.46-.06-1.09.56-.74A49.78,49.78,0,0,0,25.53,26.4,49.23,49.23,0,0,0,44.4,22.53C45.32,22.14,46.1,23.14,45.19,23.81Z"></path><path class="cls-2" d="M47.47,21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74,3.13-2.2,8.27-1.57,8.86-.83s-.16,5.89-3.09,8.35c-.45.38-.88.18-.68-.32C46.69,25.8,48.17,22.11,47.47,21.21Z"></path></svg>
+
+</a>
+
+    </div>
+    
+    <div class="searchbox">
+    <label for="search-by"><i class="fas fa-search"></i></label>
+    <input data-search-input id="search-by" type="search"
+        placeholder="Search...">
+    <span data-search-clear><i class="fas fa-times"></i></span>
+</div>
+
+<script type="text/javascript" src="/js/lunr.min.js?1758520064"></script>
+<script type="text/javascript" src="/js/auto-complete.js?1758520064"></script>
+<script type="text/javascript">
+    
+        var baseurl = "\/\/localhost:1313\/\/vi";
+    
+</script>
+<script type="text/javascript" src="/js/search.js?1758520064"></script>
+
+
+
+    
+  </div>
+
+  <div class="highlightable">
+    <ul class="topics">
+
+      
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/" title="Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/">
+     <b> 1. </b> Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.1-week1/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.1-week1/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.10-week10/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.10-week10/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.11-week11/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.11-week11/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.12-week12/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.12-week12/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.7-week7/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.7-week7/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.2-week2/" title="1.1. Week 2 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.2-week2/">
+     <b> 1. </b> 1.1. Week 2 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.3-week3/" title="1.1. Week 3 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.3-week3/">
+     <b> 1. </b> 1.1. Week 3 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.5-week5/" title="1.1. Week 5 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.5-week5/">
+     <b> 1. </b> 1.1. Week 5 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.6-week6/" title="1.1. Week 6 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.6-week6/">
+     <b> 1. </b> 1.1. Week 6 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.4-week4/" title="1.1. Week 4 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.4-week4/">
+     <b> 1.4 </b> 1.1. Week 4 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.8-week8/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.8-week8/">
+     <b> 1.8 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.9-week9/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.9-week9/">
+     <b> 1.9 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/2-proposal/" title="Proposal" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/2-proposal/">
+     <b> 2. </b> Proposal
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/" title="Các bài viết đã dịch" class="dd-item 
+        parent
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/">
+     <b> 3. </b> Các bài viết đã dịch
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.1-blog1/" title="Bài 1" class="dd-item 
+        
+        active
+        
+        ">
+  <a href="/vi/3-translated-blog/3.1-blog1/">
+     <b> 3.1 </b> Bài 1
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.2-blog2/" title="Bài 2" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.2-blog2/">
+     <b> 3.2 </b> Bài 2
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.3-blog3/" title="Bài 3" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.3-blog3/">
+     <b> 3.3 </b> Bài 3
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.4-blog4/" title="Bài 4" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.4-blog4/">
+     <b> 3.4 </b> Bài 4
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.5-blog5/" title="Bài 5" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.5-blog5/">
+     <b> 3.5 </b> Bài 5
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.6-blog6/" title="Bài 6" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.6-blog6/">
+     <b> 3.6 </b> Bài 6
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/4-event-participated/" title="Sự kiện đã tham gia" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/4-event-participated/">
+     <b> 4. </b> Sự kiện đã tham gia
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/5-workshop/" title="Workshop" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/5-workshop/">
+     <b> 5. </b> Workshop
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/6-self-assessment/" title="Tự đánh giá" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/6-self-assessment/">
+     <b> 6. </b> Tự đánh giá
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/7-sharing-and-feedback/" title="Tạo CICD Pipline" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/7-sharing-and-feedback/">
+     <b> 7 </b> Tạo CICD Pipline
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+    </ul>
+
+    
+    
+    <section id="shortcuts">
+      <h3>More</h3>
+      <ul>
+        
+        <li>
+          <a class="padding" href="https://www.facebook.com/groups/awsstudygroupfcj/"><i class='fab fa-facebook'></i> AWS Study Group</a>
+        </li>
+        
+      </ul>
+    </section>
+    
+
+    
+    <section id="prefooter">
+      <hr />
+      <ul>
+        
+        <li>
+          <a class="padding">
+            <i class="fas fa-language fa-fw"></i>
+            <div class="select-style">
+              <select id="select-language" onchange="location = this.value;">
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="en"
+                  value="//localhost:1313/3-translated-blog/3.1-blog1/">English</option>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="vi"
+                  value="//localhost:1313/vi/3-translated-blog/3.1-blog1/" selected>Tiếng Việt</option>
+                
+                
+                
+                
+              </select>
+              <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                width="255px" height="255px" viewBox="0 0 255 255"
+                style="enable-background:new 0 0 255 255;" xml:space="preserve">
+                <g>
+                  <g id="arrow-drop-down">
+                    <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </a>
+        </li>
+        
+
+        
+        <li><a class="padding" href="#" data-clear-history-toggle><i
+              class="fas fa-history fa-fw"></i> Clear History</a></li>
+        
+      </ul>
+    </section>
+    
+    <section id="footer">
+      <left>
+    
+     <b> Workshop</b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7920860&style=0038&nbdigits=9&type=page&initCount=0" title="Migrate" Alt="web counter"   border="0" /></a>  <br>
+     <b> <a href="https://cloudjourney.awsstudygroup.com/">Cloud Journey</a></b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7830807&style=0038&nbdigits=9&type=page&initCount=0" title="Total CLoud Journey" Alt="web counter"   border="0"   />
+     
+</left>
+<left>
+    <br>
+    <br>
+        <b> Last Updated </b> <br>
+        <i><font color=orange>02-09-2025</font></i>
+    </left>
+    <left>
+        <br>
+        <br>
+            <b> Team </b> <br>
+           
+            <i> <a href="https://www.linkedin.com/in/tutrinhngoc/"  style="color:orange">Tú Trịnh  </a> <br>
+               
+        </i>
+        </left>
+
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    </section>
+  </div>
+</nav>
+
+
+
+
+        <section id="body">
+        <div id="overlay"></div>
+        <div class="padding highlightable">
+              
+              <div>
+                <div id="top-bar">
+                
+                
+                <div id="breadcrumbs" itemscope="" itemtype="http://data-vocabulary.org/Breadcrumb">
+                    <span id="sidebar-toggle-span">
+                        <a href="#" id="sidebar-toggle" data-sidebar-toggle="">
+                          <i class="fas fa-bars"></i>
+                        </a>
+                    </span>
+                  
+                  <span id="toc-menu"><i class="fas fa-list-alt"></i></span>
+                  
+                  <span class="links">
+                 
+                 
+                    
+          
+          
+            
+            
+          
+          
+            
+            
+          
+          
+            <a href='/vi/'>Workshop</a> > <a href='/vi/3-translated-blog/'>Các bài viết đã dịch</a> > Bài 1
+          
+        
+          
+        
+          
+        
+                 
+                  </span>
+                </div>
+                
+                    <div class="progress">
+    <div class="wrapper">
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li></li>
+      </ul>
+    </li>
+    <li><a href="#tổng-quan-giải-pháp">Tổng quan giải pháp</a>
+      <ul>
+        <li><a href="#nó-hoạt-động-thế-nào">Nó hoạt động thế nào</a></li>
+        <li><a href="#số-liệu-chính-và-thông-tin-chi-tiết">Số liệu chính và thông tin chi tiết</a></li>
+      </ul>
+    </li>
+    <li><a href="#hướng-dẫn-thực-hiện">Hướng dẫn thực hiện</a>
+      <ul>
+        <li><a href="#điều-kiện-tiên-quyết">Điều kiện tiên quyết</a></li>
+        <li><a href="#quá-trình-chuẩn-bị">Quá trình chuẩn bị</a></li>
+        <li><a href="#dọn-dẹp">Dọn dẹp</a></li>
+      </ul>
+    </li>
+    <li><a href="#phần-kết-luận">Phần kết luận</a>
+      <ul>
+        <li><a href="#về-tác-giả">Về tác giả</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+    </div>
+</div>
+
+                
+              </div>
+            </div>
+            
+        <div id="head-tags">
+        
+        </div>
+        
+        <div id="body-inner">
+          
+            <h1>
+              
+              Bài 1
+            </h1>
+          
+
+        
+
+
+
+	<h1 id="đo-lường-năng-suất-của-developer-với-amazon-q-developer-và-jellyfish">Đo lường năng suất của Developer với Amazon Q Developer và Jellyfish</h1>
+<p><strong>Tác giả :</strong> Madhu Balaji và Austin Butler</p>
+<p><strong>Ngày đăng:</strong> 05 tháng 09 năm 2025</p>
+<p><strong>Danh mục:</strong> AWS DevOps &amp; Developer Productivity Blog</p>
+<hr>
+<p>Các nhóm phát triển phần mềm hiện đại đang phải đối mặt với áp lực ngày càng tăng trong việc cung cấp Code chất lượng cao nhanh hơn , trong khi việc quản lý càng ngày càng phức tạp . Các Developer thường tiêu tốn đáng kể thời gian cho việc cần thiết , nhưng không được định nghĩa rõ ràng hay còn gọi là &ldquo;toil&rdquo; . Toil thường lặp đi lặp lại và có giá trị lâu dài bị hạn chế , khiến nó trở thành một ứng cử viên sáng giá cho việc tự động hóa hoặc chuyển giao cho các công cụ AI tạo sinh . Phiên thảo luận tại re:Invent 2024 <a href="https://www.youtube.com/watch?v=XYpkuxprJcw">&ldquo;Unleashing generative AI: Amazon’s journey with Amazon Q Developer (DOP214)&rdquo;</a> đã đề cập rằng năng suất và &ldquo;toil&rdquo; có mối quan hệ nghịch đảo . <a href="https://aws.amazon.com/vi/q/developer/">Amazon Q Developer</a> có thể giúp giảm &ldquo;toil&rdquo; và giải phóng lập trình viên cho các tác vụ có năng suất cao hơn . Tuy nhiên , trước đây việc đo lường tác động này vẫn chưa rõ ràng</p>
+<p>Bài viết này hướng dẫn bạn cách tích hợp Amazon Q Developer với <a href="https://jellyfish.co/">Jellyfish</a> để đo lường tác động của AI lên năng xuất của Developer . Bạn sẽ học cách thiết lập tích hợp ,  hiểu các số liệu chính và đưa ra quyết định sử dụng AI dựa trên dữ liệu đầu tư của chính bạn .</p>
+<h4 id="cải-tiến-trong-việc-do-lường-năng-suất-lập-trình-viên">Cải tiến trong việc do lường năng suất lập trình viên</h4>
+<p><a href="https://aws.amazon.com/vi/blogs/devops/introducing-amazon-codewhisperer-dashboard-and-cloudwatch-metrics/">Bảng điều khiển ban đầu của Amazon Q Developer</a> ra mắt vào tháng 10 năm 2023 , cung cấp dữ liệu cơ bản như số lượng đăng ký , thống kê tạo code và quét bảo mật . Trong khi các số liệu này cung cấp cho khách hàng khả năng hiển thị các mô hình sử dụng cơ bản , nhưng họ muốn có cái nhìn sâu hơn về cách các số liệu này được kết nối với năng suất của lập trình viên và kết quả kinh doanh . Kể từ đó , các bản cập nhật cho Amazon Q Developer Dashboard đã cung cấp thêm thông tin chi tiết ở cấp độ người dùng , với những thay đổi gần đây nhất được thảo luận trong bài đăng vào tháng 5 năm 2025 : <a href="https://aws.amazon.com/vi/blogs/devops/unlocking-the-power-of-amazon-q-developer-metrics-driven-strategies-for-better-ai-coding/">Metrics-driven strategies for better AI coding.</a></p>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i1.png" alt="image1">
+<em>Hình 1 : Amazon Q Dashboard in AWS Console</em></p>
+<p>Nhiều tổ chức đối mặt với các thử thách khi đo lường tác động của AI tạo sinh do cấu trúc tổ chức phức tạp , chuỗi công cụ phân mảnh và khả năng AI phát triển nhanh chóng .</p>
+<p>Các nhà lãnh đạo có thể đưa ra quyết định sáng suốt hơn về các chỉ số bằng cách tính toán ngược từ kết quả kinh doanh mong muốn . Khi khách hàng bắt đầu sử dụng các công cụ AI tạo sinh , họ tập trung vào các chỉ số sử dụng cơ bản như số lượng đăng ký và người dùng đang hoạt động . Khi việc áp dụng AI tạo sinh ngày càng tăng trong một tổ chức , các nhóm muốn hiểu tác đọng của AI đến năng xuất và giá trị kinh doanh . Bằng cách thu thập dữ liệu phù hợp , các nhà lãnh đạo có thể đo lường cách AI tạo sinh ảnh hưởng đến quy trình phát triển và kết quả kinh doanh trong tổ chức của họ .</p>
+<h4 id="tại-sao-số-liệu-tích-hợp-lại-quan-trọng">Tại sao số liệu tích hợp lại quan trọng</h4>
+<p>Bài viết tháng 4 năm 2025 <a href="https://aws.amazon.com/vi/blogs/devops/how-generative-ai-is-transforming-developer-workflows-at-amazon/">Cách AI tạo sinh đang chuyển đổi quy trình làm việc của developer tại Amazon</a> đã chia sẻ rằng các chỉ số năng suất của developer phức tạp hơn bất kỳ các công cụ đo lường đơn lẻ nào . Điều này phù hợp với các khuôn khổ đã được thieesst lập như DORA và SPACE . Việc hiểu được tác động của AI đòi hỏi khả năng hiển thị trong toàn bộ vòng đời phát triển . Các tổ chức đang tìm cách để kết hợp dữ liệu từ nhiều nguồn dữ liệu để lấy được cái nhìn toàn diện . Một số đẫ tự tạo ra các công cụ và bảng điều khiển trong khi các tổ chức khác như Genesys , một công ty dẫn đầu về đám mây toàn cầu về AI-Powered Experience Orchestration , đã tận dụng các đối tác như Jellyfish .</p>
+<p><strong>&ldquo;Tại Jellyfish , khách hàng của chúng tôi đã yêu cầu chúng tôi tích hợp Amazon Q Developer để họ có thể hiểu được bức tranh toàn cảnh về cách AI tạo sinh đã được chuyển đổi , cải thiện và tăng tốc quy trình phát triển phần mềm của họ&rdquo;</strong> - Billy Robbins , Trưởng bộ phận quan hệ đối tác của Jellyfish .</p>
+<h4 id="giải-pháp-jellyfish">Giải pháp Jellyfish</h4>
+<p>Jellyfish là một giải pháp quản lý kỹ thuật kết hợp các số liệu từ nhiều công cụ phát triển khác nhau . Khi được tích hợp với Amazon Q Developer , Jellyfish giúp bạn hiểu cách Amazon Q Developer ảnh hưởng đến năng suất phát triển của bạn bằng cách phân tích dữ liệu sử dụng AI cùng với các số liệu kỹ thuật . Jellyfish hiểu rõ phân loại tổ chức khách hàng , cho phép bạn có được thông tin chi tiết ở cấp độ tổ chức quan trọng đối với bạn . Sự tích hợp này giúp các nhà lãnh đạo kỹ thuật đo lường tác động của AI lên tốc độ phát triển , theo dõi các mô hình áp dụng và sử dụng , và tính toán lợi tức đầu tư từ chi tiêu cho AI .</p>
+<p><strong>&ldquo;Tại Genesys , chúng tôi từ lâu đã cam kết áp dụng kỹ thuật dựa trên dữ liệu và đo từ xa chuyên sau trong suốt vòng đời phát triển phần mềm . Tuy nhiên , việc định lượng tác động của AI lên các nhóm phát triển của chúng tôi là một thách thức , vì thông tin chi tiết từ các công cụ riêng lẻ quá rời rạc , không thể mang lại cho chúng tôi một bức tranh tổng thể rõ ràng . Bằng cách hợp tác với AWS và Jellyfish , chúng tôi đã tích hợp bộ công cụ phát triển AI mà các kỹ sư của chúng tôi tin tưởng vào các nền tảng mà đội ngũ lãnh đạo của chúng tôi dựa vào để có được khả năng hiển thị và thống nhất . Góc nhìn thống nhất này cho phép chúng tôi vượt ra ngoài việc đo lường việc áp dụng AI và hướng đến các chỉ số vận hành như cải thiện năng suất và lời tức đầu tư , cho phép đưa ra quyết định sáng suốt hơn ở mọi cấp độ .&rdquo;</strong> - Craig Dahlinger , giám đốc cấp cao , bộ phận kỹ thuật nền tảng của Genesys .</p>
+<h2 id="tổng-quan-giải-pháp">Tổng quan giải pháp</h2>
+<p>Tích hợp Amazon Q Developer và Jellyfish kết nối các số liệu phát triển được hỗ trợ bởi AI của bạn với các phân tích kỹ thuật rộng hơn . Thông qua lường dữ liệu tự động và an toàn , giải pháp cung cấp thông tin chi tiết về cách AI đang chuyển đổi quy trình phát triển của bạn .</p>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i2.png" alt="image1">
+<em>Hình 2 : Thiết lập thu thập dữ liệu nhật ký của Amazon Q Developer</em></p>
+<h3 id="nó-hoạt-động-thế-nào">Nó hoạt động thế nào</h3>
+<p>Amazon Q Developer tự động thu thập dữ liệu sử dụng chi tiết và nhật ký nhắc nhở trong môi trường AWS của bạn . Dữ liệu này sẽ được chuyển đến <a href="https://aws.amazon.com/vi/s3/">Amazon Simple Storage Service (Amazon S3)</a> bucket , mà Jellyfish truy cập an toàn thông qua các IAM roles . Jellyfish xử lý thông tin cùng với dữ liệu từ các công cụ phát triển khác của bạn , cung cấp thông tin chi tiết toàn diện thông qua hệ thống phân tích của họ .</p>
+<h3 id="số-liệu-chính-và-thông-tin-chi-tiết">Số liệu chính và thông tin chi tiết</h3>
+<p><a href="https://jellyfish.co/platform/jellyfish-ai-impact/">Bảng điều khiển tác động AI của Jellyfish</a> hiển thị một số số liệu quan trọng trong suốt vòng đời phát triển của bạn :</p>
+<h4 id="áp-dụng-kỹ-thuật">Áp dụng kỹ thuật</h4>
+<p>Hãy hình dung số lượng kỹ sư đã áp dụng Amazon Q Developer trong toàn bộ tổ chức của bạn . Người dùng được phân loại theo nhóm : có quyền , thông thường , Rảnh rỗi và Mới , giúp bạn có cái nhìn rõ nét về việc áp dụng . Ảnh chụp màn hình sau đây hiển thị chi tiết theo nhóm người dùng : trong tổng số 77 kỹ sư , bạn thấy 22 người có quyền , 20 người dùng thông thường , 6 người dùng nhàn rỗi và 12 người dùng mới . Góc nhì này giúp bạn hiểu rõ mình đang thành công ở đâu trong việc thúc đẩy việc áp dụng và những điểm nào cần cải thiện .</p>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i3.png" alt="image1">
+<em>Hình 3 : Bảng quản lý việc điều khiển áp dụng của JellyFish</em></p>
+<h4 id="mô-hình-sử-dụng-và-xu-hướng">Mô hình sử dụng và xu hướng</h4>
+<p>Thông qua biểu đồ trực quan , bạn có thể thấy dữ liệu sử dụng hàng ngày , xu hướng áp dngj và mô hình sử dụng theo thời gian . Góc nhìn theo thời gian này rất quan trọng để hiểu cách thức sử dụng phát triển và giúp bạn xác định các chiến lược áp dụng thành công cũng như các rào cản tiểm ẩn đối với việc sử dụng nhất quán .</p>
+<p>Bạn cũng có thể xem ngôn gữ lập trình nào được hưởng lợi nhiều nhất từ sự hỗ trợ của AI . Ví dụ , ảnh chụp màn hình bảng điều khiển Quản lý Áp Dụng ở trên cho thấy tỷ lệ chấp nhận đề xuất AI trong React cao hơn so với SQL ( 2.415 so với 54 ) , định hướng cho sự nỗ lực mở rộng ứng dụng AI trên các lĩnh vực phát triển khác nhau của bạn .</p>
+<h4 id="đo-lường-tác-động">Đo lường tác động</h4>
+<p>Cõ lẽ quan trong nhất , sử tích hợp này cung cấp các số liệu tác động cụ thể . Giờ đây , bạn có thể đo lường mức giảm thời gian từ lần commit đầu tiên đến khi mở Pull Request . Ví dụ , ảnh chụp màn hình sau đây cho thấy mức giảm 24% với thời gian làm việc giảm từ 2 ngày 23 giờ xuống còn 2 ngày 6 giờ . Bạn cũng có thê rtheo dõi những thay đổi về thời gian review , có thể tăng nhẹ vì Code được hỗ trợ bởi AI thường yêu cầu xem xét kỹ lưỡng hơn . Cải thiện thông lượng cung có thể đo lườngđược , với một số nhóm ghi nhận mức tăng 142% trung bình hàng thnags về số Pull Request trên mỗi người dùng , từ 2.6 lên 6.3 Pull Request mỗi tháng .</p>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i4.png" alt="image1">
+<em>Hình 4 : Bảng điều khiển tác động tối đa của JellyFish</em></p>
+<p>Bạn có thể sử dụng bảng điều khiển để xem tỷ lệ phần trăm Pull Request được Amazon Q Developer hỗ trợ theo thời gian và theo dõi việc áp dụng AI . Bạn cũng có thể hiểu tỷ lệ code do AI viết so với code do con người viết , từ đó hiểu rõ hơn về mức độ tích hợp AI trong quy trình phát triển của bạn .</p>
+<h4 id="phân-tích-đầu-tư">Phân tích đầu tư</h4>
+<p>Để hoàn thiện bức tranh , bạn có thể hình dung tác động của việc sử dụng công cụ đến đầu tư trên các lĩnh vực khác nhau như tăng trường , KTLO ( Keep The Lights On ) , và Support . Điều này giúp bạn hiểu cách đầu tư vào AI đang ảnh hưởng đến các khía cạnh khác nhu của vòng đời phát triển .</p>
+<h2 id="hướng-dẫn-thực-hiện">Hướng dẫn thực hiện</h2>
+<h3 id="điều-kiện-tiên-quyết">Điều kiện tiên quyết</h3>
+<p>Trước khi thực hiện việc tích hợp này , đảm bảo rằng bạn có :</p>
+<ul>
+<li>Việc <a href="https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-setup-subscribe-general.html">đăng ký</a> Amazon Q Developer Pro vẫn còn hạn sử dụng</li>
+<li>Truy cập vào <a href="https://jellyfish.co/">Jellyfish resources</a></li>
+<li>Một tài khoản AWS và các quyền AWS thích hợp cho việc :
+<ul>
+<li>Cấu hình S3 buckets</li>
+<li>Quản lý IAM roles</li>
+<li>Chuẩn bị CloudTrail logs ( tùy chọn )</li>
+</ul>
+</li>
+</ul>
+<h3 id="quá-trình-chuẩn-bị">Quá trình chuẩn bị</h3>
+<p>Việc thực hiện bao gồm 3 bước</p>
+<p><strong>Bước 1:</strong> Bật tính năng thu thập dữ liệu Amazon Q Developer : làm theo quy trình thiết lập có trong <a href="https://github.com/aws-samples/sample-amazon-q-logging-stats">repository</a> này , bao gồm các tập lệnh tự động hóa và hướng dẫn chi tiết . Trong bước nguyên AWS cần thiết để thu thập số liệu Amazon Q Developer .</p>
+<p>Repository này bao gồm :</p>
+<ul>
+<li>Các lệnh Python để chạy ở local</li>
+<li>AWS Lambda functions cho triển khai serverless</li>
+<li>Quy trình kiểm tra và tài liệu toàn diện</li>
+</ul>
+<p><strong>Bước 2:</strong> S3  Access : để cấp quyền truy cập cho tài khoản / role JellyFish vào S3 bucket để ghi log , hãy cập nhật S3 bucket</p>
+<p><strong>Mẫu : Cung cấp cho JellyFish tên amazon-q-log-bucket của bạn</strong></p>
+<p>S3 Bucket ARN: &lt; your-amazon-q-log-bucket-arn &gt;</p>
+<p><strong>Update S3 bucket policy</strong></p>
+<ol>
+<li>Đi tới bảng điều khiển AWS S3 -&gt; chọn Amazon Q log bucket của bạn -&gt; chọn tab Permissions .</li>
+<li>Click vào <strong>Edit Bucket Policy</strong> và thêm vào :</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;Version&#34;</span>: <span style="color:#e6db74">&#34;2012-10-17&#34;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;Statement&#34;</span>: [
+</span></span><span style="display:flex;"><span>        {
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&#34;Effect&#34;</span>: <span style="color:#e6db74">&#34;Allow&#34;</span>,
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&#34;Principal&#34;</span>: {
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&#34;AWS&#34;</span>: <span style="color:#e6db74">&#34;arn:aws:iam::0XXXXXXXX5:role/&lt;AccessRoleName&gt;&#34;</span>
+</span></span><span style="display:flex;"><span>            },
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&#34;Action&#34;</span>: [<span style="color:#e6db74">&#34;s3:GetObject&#34;</span>, <span style="color:#e6db74">&#34;s3:ListBucket&#34;</span>],
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&#34;Resource&#34;</span>: [
+</span></span><span style="display:flex;"><span>                <span style="color:#e6db74">&#34;arn:aws:s3:::&lt;your-amazon-q-log-bucket&gt;&#34;</span>,
+</span></span><span style="display:flex;"><span>                <span style="color:#e6db74">&#34;arn:aws:s3:::&lt;your-amazon-q-log-bucket&gt;/*&#34;</span>
+</span></span><span style="display:flex;"><span>            ]
+</span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>Bước 3:</strong> Xác minh thiết lập : Xác nhận rằng dữ liệu đang xuất hiện trong S3 bucket của bạn và kiểm tra với nhóm Jellyfish để xác thực rằng họ có quyền truy cập vào S3 bucket và đang nhận logs .</p>
+<h3 id="dọn-dẹp">Dọn dẹp</h3>
+<p>Thực hiện theo các bước dọn dẹp tự động hoặc thủ công được cung cấp trong file <a href="https://github.com/aws-samples/sample-amazon-q-logging-stats/blob/main/README.md">README.md</a></p>
+<h2 id="phần-kết-luận">Phần kết luận</h2>
+<p>Việc tích hợp Amazon Q Developer với Jellyfish là một bước tiến đáng kể trong khả nwang đo lường vf tối ưu hóa tác động của AI trong việc phát triển phần mềm . Bằng cách cung cáp cho các nhà lãnh đạo kỹ thuật những thông tin chi tiết mạnh mẽ vf thiết thức về việc áp dụng
+và tác động của AI , các tổ chức có thể đưa ra quyết định sáng suốt về đầu tư AI , tối ưu hóa quy trình làm việc của nhà phát triển và thúc đẩy hiệu quả cao hơn trong toàn bộ đội ngũ kỹ thuật .</p>
+<p>Để tìm hiểu thêm về sự tích hợp này , đi tới <a href="https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html">Amazon Q Developer documentation</a> , liên hệ với đại diện Jellyfish của bạn , hoặc đi tới <a href="https://jellyfish.co/">Jellyfish website</a> nếu bạn mới biết đến tài nguyên của họ .</p>
+<h3 id="về-tác-giả">Về tác giả</h3>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i5.png" alt="image1">
+<em>Hình 5 : Tác giả Madhu Balaji</em></p>
+<p>Madhu là Senior Specialist Solutions Architect tại AWS , chuyên hỗ trợ khách hàng thiết kế và triển khai các giải pháp Cloud tiên tiến . Với hơn 20 năm kinh nhiệm trong lĩnh vực phát triển và kiến trúc ứng dụng , anh tập trung vào việc giúp khách hàng đẩy nhanh thời gian đưa sản phẩm ra thị trường và giải quyết các thách thức kinh doanh phức tạp bằng cách sử dụng các dịch vụ AWS</p>
+<p><img src="/images/3-blog/3.1-blog1/blog-1-i6.png" alt="image1">
+<em>Hình 6 : Tác giả Austin Butler</em></p>
+<p>Austin là Senior Go-To-Market Specialist tại AWS , tập trung vào AI tạo sinh trong suốt vòng đời phát triển phần mềm . Ông làm việc với các khách hàng và đối tác chiến lược để hiểu rõ các hoạt động phát triển của họ và cách các dịch vụ AWS như Amazon Q Developer có thể mang lại giá trị trong vòng đời phát triển phần mềm ( SDLC ) của họ . Trước khi gia nhập AWS , Austin đã có 10 năm kinh nhiệm làm việc trong lĩnh vực tài chính và kết toán .</p>
+
+
+
+
+
+<footer class=" footline" >
+	
+</footer>
+
+        
+        </div> 
+        
+
+      </div>
+
+    <div id="navigation">
+        
+        
+        
+        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+        
+        
+
+
+	 
+	 
+		
+			<a class="nav nav-prev" href="/vi/3-translated-blog/" title="Các bài viết đã dịch"> <i class="fa fa-chevron-left"></i></a>
+		
+		
+			<a class="nav nav-next" href="/vi/3-translated-blog/3.2-blog2/" title="Bài 2" style="margin-right: 0px;"><i class="fa fa-chevron-right"></i></a>
+		
+	
+    </div>
+
+    </section>
+    
+    <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
+      <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
+    </div>
+    <script src="/js/clipboard.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1758520064"></script>
+    <script src="/js/jquery.sticky.js?1758520064"></script>
+    <script src="/js/featherlight.min.js?1758520064"></script>
+    <script src="/js/highlight.pack.js?1758520064"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="/js/modernizr.custom-3.6.0.js?1758520064"></script>
+    <script src="/js/learn.js?1758520064"></script>
+    <script src="/js/hugo-learn.js?1758520064"></script>
+
+    <link href="/mermaid/mermaid.css?1758520064" rel="stylesheet" />
+    <script src="/mermaid/mermaid.js?1758520064"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-158079754-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+  </body>
+</html>

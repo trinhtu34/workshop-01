@@ -1,0 +1,197 @@
+[
+{
+	"uri": "//localhost:1313/",
+	"title": "Blue / Green Deployment Automation with Lambda and Step Functions",
+	"tags": [],
+	"description": "",
+	"content": "Content Introduction Networking configuration Create ALB Create database Deploy backend Deploy Frontend Create CICD Pipline Result test Clear resource "
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.1-blog1/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.1-week1/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.10-week10/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.11-week11/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.2-week2/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.3-week3/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.4-week4/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.5-week5/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.6-week6/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.7-week7/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.8-week8/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.9-week9/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/1-worklog/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.2-blog2/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/2-proposal/",
+	"title": "Proposal",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.3-blog3/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/",
+	"title": "Translated blog",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.4-blog4/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/4-event-participated/",
+	"title": "Create database",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/5-workshop/",
+	"title": "Deploy Backend",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.5-blog5/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/3-translated-blog/3.6-blog6/",
+	"title": "Create Application Load Balancer",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/6-self-assessment/",
+	"title": "Deploy Frontend",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/7-sharing-and-feedback/",
+	"title": "Create CICD Pipline",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/1-worklog/1.12-week12/",
+	"title": "Introduction",
+	"tags": [],
+	"description": "",
+	"content": "Architecture "
+},
+{
+	"uri": "//localhost:1313/categories/",
+	"title": "Categories",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "//localhost:1313/tags/",
+	"title": "Tags",
+	"tags": [],
+	"description": "",
+	"content": ""
+}]

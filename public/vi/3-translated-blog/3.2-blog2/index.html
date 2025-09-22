@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="vi" class="js csstransforms3d">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Hugo 0.148.2">
+    <meta name="description" content="">
+<meta name="author" content="trinhngoctu007@gmail.com">
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+
+    <title>Bài 2 :: Triển khai theo Blue-Green với Lambda và Step Functions</title>
+
+    
+    <link href="/css/nucleus.css?1758520064" rel="stylesheet">
+    <link href="/css/fontawesome-all.min.css?1758520064" rel="stylesheet">
+    <link href="/css/hybrid.css?1758520064" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1758520064" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1758520064" rel="stylesheet">
+    <link href="/css/auto-complete.css?1758520064" rel="stylesheet">
+    <link href="/css/atom-one-dark-reasonable.css?1758520064" rel="stylesheet">
+    <link href="/css/theme.css?1758520064" rel="stylesheet">
+    <link href="/css/hugo-theme.css?1758520064" rel="stylesheet">
+    
+    <link href="/css/theme-workshop.css?1758520064" rel="stylesheet">
+    
+    
+
+    <script src="/js/jquery-3.3.1.min.js?1758520064"></script>
+
+    <style>
+      :root #header + #content > #left > #rlblock_left{
+          display:none !important;
+      }
+      
+    </style>
+    
+  </head>
+  <body class="" data-url="/vi/3-translated-blog/3.2-blog2/">
+    <nav id="sidebar"
+  class="showVisitedLinks">
+
+  
+  
+  <div id="header-wrapper">
+    <div id="header">
+      <a id="logo" href="/">
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff;}.cls-2{fill:#f90;fill-rule:evenodd;}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09,10.85a4.7,4.7,0,0,0,.19,1.48,7.73,7.73,0,0,0,.54,1.19.77.77,0,0,1,.12.38.64.64,0,0,1-.32.49l-1,.7a.83.83,0,0,1-.44.15.69.69,0,0,1-.49-.23,3.8,3.8,0,0,1-.6-.77q-.25-.42-.51-1a6.14,6.14,0,0,1-4.89,2.3,4.54,4.54,0,0,1-3.32-1.19,4.27,4.27,0,0,1-1.22-3.2A4.28,4.28,0,0,1,3.61,7.75,6.06,6.06,0,0,1,7.69,6.46a12.47,12.47,0,0,1,1.76.13q.92.13,1.91.36V5.73a3.65,3.65,0,0,0-.79-2.66A3.81,3.81,0,0,0,7.86,2.3a7.71,7.71,0,0,0-1.79.22,12.78,12.78,0,0,0-1.79.57,4.55,4.55,0,0,1-.58.22l-.26,0q-.35,0-.35-.52V2a1.09,1.09,0,0,1,.12-.58,1.2,1.2,0,0,1,.47-.35A10.88,10.88,0,0,1,5.77.32,10.19,10.19,0,0,1,8.36,0a6,6,0,0,1,4.35,1.35,5.49,5.49,0,0,1,1.38,4.09ZM7.34,13.38a5.36,5.36,0,0,0,1.72-.31A3.63,3.63,0,0,0,10.63,12,2.62,2.62,0,0,0,11.19,11a5.63,5.63,0,0,0,.16-1.44v-.7a14.35,14.35,0,0,0-1.53-.28,12.37,12.37,0,0,0-1.56-.1,3.84,3.84,0,0,0-2.47.67A2.34,2.34,0,0,0,5,11a2.35,2.35,0,0,0,.61,1.76A2.4,2.4,0,0,0,7.34,13.38Zm13.35,1.8a1,1,0,0,1-.64-.16,1.3,1.3,0,0,1-.35-.65L15.81,1.51a3,3,0,0,1-.15-.67.36.36,0,0,1,.41-.41H17.7a1,1,0,0,1,.65.16,1.4,1.4,0,0,1,.33.65l2.79,11,2.59-11A1.17,1.17,0,0,1,24.39.6a1.1,1.1,0,0,1,.67-.16H26.4a1.1,1.1,0,0,1,.67.16,1.17,1.17,0,0,1,.32.65L30,12.39,32.88,1.25A1.39,1.39,0,0,1,33.22.6a1,1,0,0,1,.65-.16h1.54a.36.36,0,0,1,.41.41,1.36,1.36,0,0,1,0,.26,3.64,3.64,0,0,1-.12.41l-4,12.86a1.3,1.3,0,0,1-.35.65,1,1,0,0,1-.64.16H29.25a1,1,0,0,1-.67-.17,1.26,1.26,0,0,1-.32-.67L25.67,3.64,23.11,14.34a1.26,1.26,0,0,1-.32.67,1,1,0,0,1-.67.17Zm21.36.44a11.28,11.28,0,0,1-2.56-.29,7.44,7.44,0,0,1-1.92-.67,1,1,0,0,1-.61-.93v-.84q0-.52.38-.52a.9.9,0,0,1,.31.06l.42.17a8.77,8.77,0,0,0,1.83.58,9.78,9.78,0,0,0,2,.2,4.48,4.48,0,0,0,2.43-.55,1.76,1.76,0,0,0,.86-1.57,1.61,1.61,0,0,0-.45-1.16A4.29,4.29,0,0,0,43,9.22l-2.41-.76A5.15,5.15,0,0,1,38,6.78a3.94,3.94,0,0,1-.83-2.41,3.7,3.7,0,0,1,.45-1.85,4.47,4.47,0,0,1,1.19-1.37A5.27,5.27,0,0,1,40.51.29,7.4,7.4,0,0,1,42.6,0a8.87,8.87,0,0,1,1.12.07q.57.07,1.08.19t.95.26a4.27,4.27,0,0,1,.7.29,1.59,1.59,0,0,1,.49.41.94.94,0,0,1,.15.55v.79q0,.52-.38.52a1.76,1.76,0,0,1-.64-.2,7.74,7.74,0,0,0-3.2-.64,4.37,4.37,0,0,0-2.21.47,1.6,1.6,0,0,0-.79,1.48,1.58,1.58,0,0,0,.49,1.18,4.94,4.94,0,0,0,1.83.92L44.55,7a5.08,5.08,0,0,1,2.57,1.6A3.76,3.76,0,0,1,47.9,11a4.21,4.21,0,0,1-.44,1.93,4.4,4.4,0,0,1-1.21,1.47,5.43,5.43,0,0,1-1.85.93A8.25,8.25,0,0,1,42.05,15.62Z"></path><path class="cls-2" d="M45.19,23.81C39.72,27.85,31.78,30,25,30A36.64,36.64,0,0,1,.22,20.57c-.51-.46-.06-1.09.56-.74A49.78,49.78,0,0,0,25.53,26.4,49.23,49.23,0,0,0,44.4,22.53C45.32,22.14,46.1,23.14,45.19,23.81Z"></path><path class="cls-2" d="M47.47,21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74,3.13-2.2,8.27-1.57,8.86-.83s-.16,5.89-3.09,8.35c-.45.38-.88.18-.68-.32C46.69,25.8,48.17,22.11,47.47,21.21Z"></path></svg>
+
+</a>
+
+    </div>
+    
+    <div class="searchbox">
+    <label for="search-by"><i class="fas fa-search"></i></label>
+    <input data-search-input id="search-by" type="search"
+        placeholder="Search...">
+    <span data-search-clear><i class="fas fa-times"></i></span>
+</div>
+
+<script type="text/javascript" src="/js/lunr.min.js?1758520064"></script>
+<script type="text/javascript" src="/js/auto-complete.js?1758520064"></script>
+<script type="text/javascript">
+    
+        var baseurl = "\/\/localhost:1313\/\/vi";
+    
+</script>
+<script type="text/javascript" src="/js/search.js?1758520064"></script>
+
+
+
+    
+  </div>
+
+  <div class="highlightable">
+    <ul class="topics">
+
+      
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/" title="Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/">
+     <b> 1. </b> Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.1-week1/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.1-week1/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.10-week10/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.10-week10/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.11-week11/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.11-week11/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.12-week12/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.12-week12/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.7-week7/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.7-week7/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.2-week2/" title="1.1. Week 2 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.2-week2/">
+     <b> 1. </b> 1.1. Week 2 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.3-week3/" title="1.1. Week 3 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.3-week3/">
+     <b> 1. </b> 1.1. Week 3 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.5-week5/" title="1.1. Week 5 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.5-week5/">
+     <b> 1. </b> 1.1. Week 5 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.6-week6/" title="1.1. Week 6 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.6-week6/">
+     <b> 1. </b> 1.1. Week 6 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.4-week4/" title="1.1. Week 4 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.4-week4/">
+     <b> 1.4 </b> 1.1. Week 4 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.8-week8/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.8-week8/">
+     <b> 1.8 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.9-week9/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.9-week9/">
+     <b> 1.9 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/2-proposal/" title="Proposal" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/2-proposal/">
+     <b> 2. </b> Proposal
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/" title="Các bài viết đã dịch" class="dd-item 
+        parent
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/">
+     <b> 3. </b> Các bài viết đã dịch
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.1-blog1/" title="Bài 1" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.1-blog1/">
+     <b> 3.1 </b> Bài 1
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.2-blog2/" title="Bài 2" class="dd-item 
+        
+        active
+        
+        ">
+  <a href="/vi/3-translated-blog/3.2-blog2/">
+     <b> 3.2 </b> Bài 2
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.3-blog3/" title="Bài 3" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.3-blog3/">
+     <b> 3.3 </b> Bài 3
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.4-blog4/" title="Bài 4" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.4-blog4/">
+     <b> 3.4 </b> Bài 4
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.5-blog5/" title="Bài 5" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.5-blog5/">
+     <b> 3.5 </b> Bài 5
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.6-blog6/" title="Bài 6" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.6-blog6/">
+     <b> 3.6 </b> Bài 6
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/4-event-participated/" title="Sự kiện đã tham gia" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/4-event-participated/">
+     <b> 4. </b> Sự kiện đã tham gia
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/5-workshop/" title="Workshop" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/5-workshop/">
+     <b> 5. </b> Workshop
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/6-self-assessment/" title="Tự đánh giá" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/6-self-assessment/">
+     <b> 6. </b> Tự đánh giá
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/7-sharing-and-feedback/" title="Tạo CICD Pipline" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/7-sharing-and-feedback/">
+     <b> 7 </b> Tạo CICD Pipline
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+    </ul>
+
+    
+    
+    <section id="shortcuts">
+      <h3>More</h3>
+      <ul>
+        
+        <li>
+          <a class="padding" href="https://www.facebook.com/groups/awsstudygroupfcj/"><i class='fab fa-facebook'></i> AWS Study Group</a>
+        </li>
+        
+      </ul>
+    </section>
+    
+
+    
+    <section id="prefooter">
+      <hr />
+      <ul>
+        
+        <li>
+          <a class="padding">
+            <i class="fas fa-language fa-fw"></i>
+            <div class="select-style">
+              <select id="select-language" onchange="location = this.value;">
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="en"
+                  value="//localhost:1313/3-translated-blog/3.2-blog2/">English</option>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="vi"
+                  value="//localhost:1313/vi/3-translated-blog/3.2-blog2/" selected>Tiếng Việt</option>
+                
+                
+                
+                
+              </select>
+              <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                width="255px" height="255px" viewBox="0 0 255 255"
+                style="enable-background:new 0 0 255 255;" xml:space="preserve">
+                <g>
+                  <g id="arrow-drop-down">
+                    <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </a>
+        </li>
+        
+
+        
+        <li><a class="padding" href="#" data-clear-history-toggle><i
+              class="fas fa-history fa-fw"></i> Clear History</a></li>
+        
+      </ul>
+    </section>
+    
+    <section id="footer">
+      <left>
+    
+     <b> Workshop</b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7920860&style=0038&nbdigits=9&type=page&initCount=0" title="Migrate" Alt="web counter"   border="0" /></a>  <br>
+     <b> <a href="https://cloudjourney.awsstudygroup.com/">Cloud Journey</a></b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7830807&style=0038&nbdigits=9&type=page&initCount=0" title="Total CLoud Journey" Alt="web counter"   border="0"   />
+     
+</left>
+<left>
+    <br>
+    <br>
+        <b> Last Updated </b> <br>
+        <i><font color=orange>02-09-2025</font></i>
+    </left>
+    <left>
+        <br>
+        <br>
+            <b> Team </b> <br>
+           
+            <i> <a href="https://www.linkedin.com/in/tutrinhngoc/"  style="color:orange">Tú Trịnh  </a> <br>
+               
+        </i>
+        </left>
+
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    </section>
+  </div>
+</nav>
+
+
+
+
+        <section id="body">
+        <div id="overlay"></div>
+        <div class="padding highlightable">
+              
+              <div>
+                <div id="top-bar">
+                
+                
+                <div id="breadcrumbs" itemscope="" itemtype="http://data-vocabulary.org/Breadcrumb">
+                    <span id="sidebar-toggle-span">
+                        <a href="#" id="sidebar-toggle" data-sidebar-toggle="">
+                          <i class="fas fa-bars"></i>
+                        </a>
+                    </span>
+                  
+                  <span id="toc-menu"><i class="fas fa-list-alt"></i></span>
+                  
+                  <span class="links">
+                 
+                 
+                    
+          
+          
+            
+            
+          
+          
+            
+            
+          
+          
+            <a href='/vi/'>Workshop</a> > <a href='/vi/3-translated-blog/'>Các bài viết đã dịch</a> > Bài 2
+          
+        
+          
+        
+          
+        
+                 
+                  </span>
+                </div>
+                
+                    <div class="progress">
+    <div class="wrapper">
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#giới-thiệu">Giới thiệu</a></li>
+    <li><a href="#những-điểm-khó-khăn-khi-sử-dụng-argocd-truyền-thống">Những điểm khó khăn khi sử dụng ArgoCD truyền thống</a></li>
+    <li><a href="#cách-argocd-mcp-server-cùng-với-amazon-q-cli-giải-quyết-các-thách-thức-này-">Cách ArgoCD MCP Server cùng với Amazon Q CLI giải quyết các thách thức này :</a></li>
+    <li><a href="#máy-chủ-argocd-truyền-thống-so-với-argocd-mcp-với-amazon-q-cli">Máy chủ ArgoCD truyền thống so với ArgoCD MCP với Amazon Q CLI</a></li>
+    <li><a href="#thiết-lập-môi-trường-của-bạn">Thiết lập môi trường của bạn</a>
+      <ul>
+        <li><a href="#điều-kiện-tiên-quyết">Điều kiện tiên quyết</a></li>
+        <li><a href="#kết-nối-với-eks-cluster-của-bạn">Kết nối với EKS Cluster của bạn</a></li>
+        <li><a href="#quản-lý-các-ứng-dụng-argocd-bằng-ngôn-ngữ-tự-nhiên">Quản lý các ứng dụng ArgoCD bằng ngôn ngữ tự nhiên</a></li>
+      </ul>
+    </li>
+    <li><a href="#kết-luận">Kết luận</a>
+      <ul>
+        <li><a href="#về-các-tác-giả">Về các tác giả</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+    </div>
+</div>
+
+                
+              </div>
+            </div>
+            
+        <div id="head-tags">
+        
+        </div>
+        
+        <div id="body-inner">
+          
+            <h1>
+              
+              Bài 2
+            </h1>
+          
+
+        
+
+
+
+	<h1 id="triển-khai-liên-tục-gitops-với-argocd-và-eks-sử-dụng-ngôn-ngữ-tự-nhiên">Triển khai liên tục GitOps với ArgoCD và EKS sử dụng ngôn ngữ tự nhiên</h1>
+<p><strong>Tác giả :</strong> Jagdish Komakula , Aditya Ambati và Anand Krishna Varanasi</p>
+<p><strong>Ngày đăng:</strong> 17 tháng 07 năm 2025</p>
+<p><strong>Danh mục:</strong> AWS DevOps &amp; Developer Productivity Blog</p>
+<hr>
+<h2 id="giới-thiệu">Giới thiệu</h2>
+<p>ArgoCD là một công cụ GitOps hàng đầu , cho phép các nhóm quản lý việc triển khai Kubenetes một cách rõ ràng , sử dụng Git làm nguồn dữ liệu đáng tin cậy duy nhất . Bộ tính năng mạnh mẽ của ArgoCD , bao gồm đồng bộ hóa tự động , hỗ trợ khôi phục dữ liệu (rollback) , phát hiện drift , chiến lược triển khai nâng cao , tích hợp RBAC và hỗ trợ multi-cluster , khiến ArgoCD trở thành giải pháp hàng đầu cho việc triển khai ứng dụng Kubenetes . Tuy nhiên , khi các tổ chức mở rộng quy mô , một số điểm yếu và thách thức vận hành sẽ xuất hiện .</p>
+<h2 id="những-điểm-khó-khăn-khi-sử-dụng-argocd-truyền-thống">Những điểm khó khăn khi sử dụng ArgoCD truyền thống</h2>
+<ul>
+<li>
+<p>Giao diện người dùng và CLI của ArgoCD được thiết kế dành cho người dùng có nền tảng kỹ thuật sâu rộng . Việc tương tác với các YAML manifests , hiểu các mối quan hệ tài nguyên Kubenetes và xử lý sự cố đồng bộ hóa đòi hỏi kiến thức chuyên môn . Điều này hạn chế quyền truy cập vào GitOps workflow cho các bên liên quan ít am hiểu kỹ thuật và làm tăng sự phụ thuộc vào kỹ sư DevOps .</p>
+</li>
+<li>
+<p>Việc quản lý ArgoCD trên nhiều cluster hoặc môi trường ( sử dụng mô hình hub-spoke , theo cluster hoặc theo group ) làm tăng đáng kể độ phức tạp trong vận hành . Các nhóm phải xử lý nhiều ArgoCD instances , duy trì cấu hình nhất quán và phối hợp triển khai , điều này có thể trở thành nút thắt cổ chai khi quy mô dịch vụ tăng lên .</p>
+</li>
+<li>
+<p>ArgoCD vượt trội trong việc đồng bộ hóa và giám sát tài nguyên Kubenetes nhưng lại thiếu cơ chế tích hợp cho các tác vụ trước khi triển khai ( ví dụ : Quét hình ảnh ) hoặc sau khi triển khai ( ví dụ : kiểm tra tải ) . Điều này buộc các nhóm phải dựa vào các công cụ bên ngoài hoặc tập lệnh tùy chỉnh , làm phân mảnh quy trình triển khai và tăng cường nỗ lực bảo trì .</p>
+</li>
+<li>
+<p>Việc lập ứng dụng trên nhiều môi trường ( Dev -&gt; Test -&gt; Production ) không được đơn giản hóa . Các nhóm phải tự tay dàn dựng hoặc viết kịch bản cho các hoạt động lập này , làm chậm quá trình sửa lỗi khẩn cấp và làm phức tạp quá trình release .</p>
+</li>
+<li>
+<p>Khi tổ chức áp dụng chiến lược multi-cluster , việc quản lý quyền truy cập , RBAC và khả năng hiển thị tài nguyên của ArgoCD trên nhiều môi trường trở nên pức tạp , thường dẫn đến quy trình làm việc bị phân mảnh và các lỗ hổng bảo mật tiềm ẩn .</p>
+</li>
+</ul>
+<h2 id="cách-argocd-mcp-server-cùng-với-amazon-q-cli-giải-quyết-các-thách-thức-này-">Cách ArgoCD MCP Server cùng với Amazon Q CLI giải quyết các thách thức này :</h2>
+<ul>
+<li>
+<p>Việc tích hợp của máy chủ ArgoCD MCP ( Model Context Protocol ) với <a href="https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line.html">Amazon Q CLI</a> về cơ bản sẽ chuyển đổi trải nhiệm người dùng bằng cách giới thiệu tương tác ngôn ngữ tự nhiêu cho các hoạt động GitOps .</p>
+</li>
+<li>
+<p>Với MCP , người dùng có thể quản lý việc triển khai , theo dõi trạng thái ứng dụng và thực hiện các thao tác đồng bộ hoặc khôi phục bằng ngôn ngữ hội thoại thông thường thay vì các lệnh kỹ thuật hoặc YAML . Ví dụ , một người dùng chỉ cần hỏi : &quot; Ứng dụng nào không đồng bộ trong môi trường Production ?&quot; hoặc &ldquo;Đồng bộ hóa ứng dụng api-service , &quot; và hệ thống sẽ thực thi các lệnh gọi ArgoCD API phù hợp ở chế độ nền .</p>
+</li>
+<li>
+<p>Điều này dân chủ hóa quyền truy cập vào GitOps , cho phép các thành viên nhóm ít am hiểu kỹ thuật hơn ( chẳng hạn như QA , quản lý sản phẩm hoặc support engineers) tương tác an toàn với quy trình triển khai .</p>
+</li>
+<li>
+<p>Giao diện ngôn ngữ tự nhiên giúp đơn giản hóa sự phức tạp của việc quản lý đa cụm và đa môi trường . Người dùng có thể truy vấn hoặc thao tác trên các tài nguyên trên nhiều cluster mà không cần ghi nhớ tên tài nguyên , không gian tên hoặc API endpoints .</p>
+</li>
+<li>
+<p>MCP server xử lý xác thực , quản lý session và xử lý lỗi mạnh mẽ , giảm nhu cầu khắc phục sự cố thủ công và viết tập lệnh tùy chỉnh</p>
+</li>
+<li>
+<p>Việc tích hợp cung cấp phản hồi chi tiết , xử lý endpoint thông minh và thông báo lỗi toàn diện , giúp chuẩn đoán và giải quyết sự cố dễ dàng hơn . Kiểm tra kiểu tĩnh đầy đủ và cấu hình dựa trên môi trường giúp nâng cấp độ tin cậy và khả năng bảo trì .</p>
+</li>
+<li>
+<p>Bằng cách tận dụng khả năng mở rộng của Amazon Q CLI , người dùng có thể truy cập vào các tích hợp được xây dựng sẵn và lời nhắc theo ngữ cảnh , giúp đẩy nhanh quy trình phát triển và triển khai .</p>
+</li>
+<li>
+<p>MCP server cho phép trợ lý AI và mô hình ngôn ngữ tự động hóa các tác vụ thường lệ , đề xuất hành động và thậm chí gỡ lỗi , hoạt động như một kỹ sư DevOps ảo . Điều này có thể giảm đáng kể công sức thủ công và tăng tốc độ phản hồi sự cố .</p>
+</li>
+</ul>
+<h2 id="máy-chủ-argocd-truyền-thống-so-với-argocd-mcp-với-amazon-q-cli">Máy chủ ArgoCD truyền thống so với ArgoCD MCP với Amazon Q CLI</h2>
+<table>
+  <thead>
+      <tr>
+          <th>Feature/Challenge</th>
+          <th>Traditional ArgoCD</th>
+          <th>MCP Server + Amazon Q CLI</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Giao diện người dùng</td>
+          <td>yêu cầu UI / CLI kỹ thuật , YAML</td>
+          <td>Natural language , conversational</td>
+      </tr>
+      <tr>
+          <td>Truy cập khi không phải là các Engineers</td>
+          <td>Giới hạn</td>
+          <td>Rộng rãi , ai cũng tiếp cận được</td>
+      </tr>
+      <tr>
+          <td>Quản lý Multi-cluster</td>
+          <td>Phức tạp , thủ công</td>
+          <td>Đơn giản , trừu tượng hóa</td>
+      </tr>
+      <tr>
+          <td>Task triển khai trước và sau</td>
+          <td>Công cụ bên ngoài / cần có scripts</td>
+          <td>Vẫn bên ngoài , nhưng dễ invoke hơn</td>
+      </tr>
+      <tr>
+          <td>Nâng cấp ứng dụng</td>
+          <td>thủ công hoặc theo script</td>
+          <td>ngôn ngữ tự nhiên , dễ điều phối</td>
+      </tr>
+      <tr>
+          <td>Xử lý sự cố</td>
+          <td>Kỹ thuật , dễ xảy ra lỗi</td>
+          <td>phản hồi chi tiết , có hướng dẫn và được hỗ trợ bởi AI</td>
+      </tr>
+      <tr>
+          <td>Tự động hóa</td>
+          <td>Yêu cầu script</td>
+          <td>Được điều khiển bởi AI / tác nhân , chủ động</td>
+      </tr>
+  </tbody>
+</table>
+<p>Bạn có thể thực hiện theo các <a href="https://github.com/akuity/argocd-mcp?tab=readme-ov-file#available-tools">hành động</a> sau sử dụng ngôn ngữ tự nhiên khi tích hợp Amazon Q CLI với máy chủ ArgoCD MCP</p>
+<ul>
+<li>Quản lý ứng dụng : Liệt kê , tạo , cập nhật và xóa ứng dụng ArgoCD</li>
+<li>Hoạt động đồng bộ : Trigger hoạt động đồng bộ và giám sát trạng thái của chúng</li>
+<li>Hiện thực hóa Resource Tree : xem hệ thống phân cấp tài nguyên được quản lý bởi ứng dụng</li>
+<li>Giám sát trạng thái sức khỏe : Kiểm tra tình trạng sức khỏe của các ứng dụng và tài nguyên của chúng .</li>
+<li>Theo dõi sự kiện: xem sự kiện liên quan tới ứng dụng và tài nguyên</li>
+<li>Truy cập nhật ký : truy xuất nhật ký từ workloads của ứng dụng</li>
+<li>Thao tác với tài nguyên : thực hiện các thao tác trên các tài nguyên được quản lý bởi ứng dụng</li>
+</ul>
+<h2 id="thiết-lập-môi-trường-của-bạn">Thiết lập môi trường của bạn</h2>
+<h3 id="điều-kiện-tiên-quyết">Điều kiện tiên quyết</h3>
+<p>Sau đây là các điều kiện tiên quyết để thiết lập môi trường EKS của bạn được ArgoCD quản lý bằng Amazon Q CLI</p>
+<ul>
+<li>Một tài khoản AWS cùng với Quyền phù hợp</li>
+<li>AWS CLI phiên bản 2.13.0 hoặc cao hơn</li>
+<li>Node.js phiên bản 18.0.0 hoặc cao hơn</li>
+<li>npm phiên bản 9.0.0 hoặc cao hơn</li>
+<li>Amazon Q CLI phiên bản 1.0.0 hoặc cao hơn (npm install -g @aws/amazon-q-cli)</li>
+<li>Một EKS Cluster (phiên bản 1.27 hoặc cao hơn) cùng với ArgoCD phiên bản 2.8 hoặc cao hơn được tải xuống</li>
+</ul>
+<h3 id="kết-nối-với-eks-cluster-của-bạn">Kết nối với EKS Cluster của bạn</h3>
+<ol>
+<li>Sử dụng AWS CLI để cập nhật kubeconfig của bạn</li>
+</ol>
+<p><code>aws eks update-kubeconfig --name &lt;cluster_name&gt; --region &lt;region&gt; --role-arn &lt;iam_role_arn&gt;</code></p>
+<ol start="2">
+<li>Xác minh các Pod ArgoCD đang chạy đúng cách trong namespace trên ArgoCD</li>
+</ol>
+<p><code>kubectl get pods -n argocd</code></p>
+<ol start="3">
+<li>Truy cập ArgoCD server ở local sử dụng lệnh Port Forwarding</li>
+</ol>
+<p><code>kubectl port-forward svc/blueprints-addon-argocd-server -n argocd 8080:443</code></p>
+<h4 id="tạo-argocd-api-token">Tạo ArgoCD API Token</h4>
+<ol>
+<li>Truy cập giao diện ArgoCD ở  https://localhost:8080</li>
+<li>Đăng nhập với credentials của admin</li>
+<li>Điều hướng tới User Setting &gt; API Tokens</li>
+<li>Click &ldquo;Generate New&rdquo; để tạo một token</li>
+<li>Tạo một file cấu hình Amazon Q CLI MCP tại <code>.amazonq/mcp.json</code> và cập nhật <strong>ARGOCD_BASE_URL</strong> và <strong>ARGOCD_API_TOKEN</strong> theo thiết lập môi trường của bạn</li>
+</ol>
+<h4 id="tích-hợp-với-amazon-q-cli">Tích hợp với Amazon Q CLI</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{ 
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;mcpServers&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;argocd-mcp-stdio&#34;</span>: { 
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;stdio&#34;</span>, 
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;command&#34;</span>: <span style="color:#e6db74">&#34;npx&#34;</span>, 
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;args&#34;</span>: [ 
+</span></span><span style="display:flex;"><span>         <span style="color:#e6db74">&#34;argocd-mcp@latest&#34;</span>, 
+</span></span><span style="display:flex;"><span>         <span style="color:#e6db74">&#34;stdio&#34;</span> 
+</span></span><span style="display:flex;"><span>      ], 
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;env&#34;</span>: { 
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&#34;ARGOCD_BASE_URL&#34;</span>: <span style="color:#e6db74">&#34;&lt;ARGOCD_BASE_URL&gt;&#34;</span>,
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&#34;ARGOCD_API_TOKEN&#34;</span>: <span style="color:#e6db74">&#34;&lt;ARGOCD_API_TOKEN&gt;&#34;</span>, 
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&#34;NODE_TLS_REJECT_UNAUTHORIZED&#34;</span>: <span style="color:#e6db74">&#34;0&#34;</span> 
+</span></span><span style="display:flex;"><span>      } 
+</span></span><span style="display:flex;"><span>    } 
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>Sau khi cấu hình xong một lần , bạn có thể bắt đầu sử dụng các lệnh ngôn ngữ tự nhiên với Amazon Q CLI để tương tác với ứng dụng ArgoCD</p>
+<h3 id="quản-lý-các-ứng-dụng-argocd-bằng-ngôn-ngữ-tự-nhiên">Quản lý các ứng dụng ArgoCD bằng ngôn ngữ tự nhiên</h3>
+<p>Danh sách được liệt kê bên dưới là một số prompts ví dụ để tương tác với ứng dụng ArgoCD trong EKS Cluster của bạn .</p>
+<h4 id="liệt-kê-ứng-dụng-argocd">Liệt kê ứng dụng ArgoCD</h4>
+<p>Prompt : &ldquo;List all ArgoCD applications in my cluster&rdquo;</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i1.png" alt="image1">
+<em>Amazon Q sẽ sử dụng ArgoCD MCP server để lấy và hiển thị tất cả ứng dụng</em></p>
+<h4 id="tạo-ứng-dụng-argocd-mới">Tạo ứng dụng ArgoCD mới</h4>
+<p>Prompt : Create new argocd application using App name: game-2048   Repo: <a href="https://github.com/aws-ia/terraform-aws-eks-blueprints">https://github.com/aws-ia/terraform-aws-eks-blueprints</a>  Path: patterns/gitops/getting-started-argocd/k8s. Branch: main  Namespace: argocd</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i2.png" alt="image1">
+<em>Amazon Q sẽ tạo một ứng dụng mới từ thông tin được cung cấp ở GitRepo</em></p>
+<h4 id="xem-trạng-thái-triển-khai">Xem trạng thái triển khai</h4>
+<p>Prompt : &ldquo;Show me the resource tree for team-carmen app&rdquo;</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i3.png" alt="image1">
+<em>Amazon Q sẽ hiển thị cây của tài nguyên được quản lý bởi kubenetes bằng ứng dụng</em></p>
+<h4 id="đồng-bộ-hóa-các-ứng-dụng">Đồng bộ hóa các ứng dụng</h4>
+<p>Prompt : Show me the applications that’s out of sync</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i4.png" alt="image1">
+<em>Amazon Q sẽ hiển thị các ứng dụng không đồng bộ</em></p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i5.png" alt="image1">
+<em>Amazon Q đang đồng bộ ứng dụng</em></p>
+<p>Amazon Q sẽ :</p>
+<ul>
+<li>Tại một hoạt động đồng bộ ban đầu cho các ứng dụng được chỉ định</li>
+<li>Giám sát quá trình đồng bộ</li>
+<li>Báo cáo trạng thái cuối cùng của hoạt động đồng bộ</li>
+</ul>
+<h4 id="health-check-và-monitoring">Health check và monitoring</h4>
+<p>Prompt : Check the health of all resources in the team-geordie application</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i6.png" alt="image1">
+<em>Amazon Q đang show trạng thái health của tất cả tài nguyên trong ứng dụng</em></p>
+<p>Amazon Q sẽ :</p>
+<ul>
+<li>Lấy tất cả trạng thái health của tất cả tài nguyên</li>
+<li>Xác thực tất cả các thành phần unhealthy</li>
+<li>Cung cấp lời khuyên giải quyết các vấn đề</li>
+</ul>
+<p>Prompt : Show me the logs for the failing pod in the team-platform application</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i7.png" alt="image1">
+<em>Amazon Q đang hiển thị nhật ký của các pod có vấn đề</em></p>
+<p>Amazon Q sẽ :</p>
+<ul>
+<li>Xác thực vấn đề của các pod</li>
+<li>Lấy và hiển thị các log có liên quan</li>
+<li>Làm nổi bật các thông báo lỗi tiềm ẩn</li>
+</ul>
+<h2 id="kết-luận">Kết luận</h2>
+<p>Việc tích hợp của Amazon Q CLI cùng với ArgoCD thoogn qua MCP server đánh dấu một sự tiến bộ mang tính chuyển đổi trong việc quản lý Kubenetes , kết hợp khả năng GitOps của ArgoCD với xử lý ngôn ngữ tự nhiên của Amazon Q . Bằng việc chuyển đổi các hoạt động phức tạp của Kubenetes thành các tương tác đàm thoại đơn giản , giải pháp này cho phép các nhóm tập trung vào điều thực sự quan trọng - là tạo ra giá trị cho donh nghiệp . Thay vì tốn thời gian ghi nhớ các lệnh hoặc xử lý các vấn đề kỹ thuật phức tạp , giờ đây các nhóm có thể quản lý cơ sở hạ tầng đám mây của mình thông qua đối thoại tự nhiên , giúp hành trình chuyển đổi sang Cloud-native trở nên dễ dàng và hiệu quả hơn cho mọi người . Bạn đã sẵn sàng để chuyển đổi trải nhiệm EKS và ArgoCD của mình chưa ? Chúng tôi thực sự khuyến khích bạn thử tích hợp Amazon Q CLI với ArgoCD MCP và khám phá lý do tại sao các nhóm DevOps lại coi đây là một phần thiết yếu trong bộ công cụ của họ .</p>
+<h3 id="về-các-tác-giả">Về các tác giả</h3>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i8.png" alt="image1">
+<em>Jagdish Komakula</em></p>
+<p>Jagdish Komakula là một chuyển gia tư vấn triển khai cấp cao đầy nhiệt huyết , làm việc tại AWS Professtional Service . Cugf với hơn hai thập kỷ kinh nhiệm trong lĩnh vực Công nghệ thông tin , ông đã giúp nhiều khách hàng doanh nghiệp định hướng thành công hành trình chuyển đổi số và các sáng kiến ứng dụng công nghệ đám mây .</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i9.png" alt="image1">
+<em>Aditya Ambati</em></p>
+<p>Aditya Ambati là một DevOps Engineer giàu kinh nhiệ với hơn 12 năm trong lĩnh vực Công nghệ thông tin . Anh có uy tín xuất sắc trong việc giải quyết vấn đề , cải thiện sự hài lòng của khách hàng , và thúc đẩy cải tiến vận hành tổng thể .</p>
+<p><img src="/images/3-blog/3.2-blog2/blog-2-i10.png" alt="image1">
+<em>Anand Krishna Varanasi</em></p>
+<p>Anand Krishna Varanasi là một AWS Builder và kiến trúc sư AWS giàu kinh nhiệm , đã bắt đầu sự nghiệp của mình hươn 16 năm trước . Anh hướng dẫn khách hàng bằng các chiến lược chuyển đổi công nghệ đám mây tiên tiến <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-retiring-applications/apg-gloss.html#apg.migration.terms">7 Rs</a> và hiện đại hóa . Anh ấy rất tâm huyết với vai trò của công nghệ trong việc kết nối hiện tại với tất cả các khả năng cho tương lai .</p>
+
+
+
+
+
+<footer class=" footline" >
+	
+</footer>
+
+        
+        </div> 
+        
+
+      </div>
+
+    <div id="navigation">
+        
+        
+        
+        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+        
+        
+
+
+	 
+	 
+		
+			<a class="nav nav-prev" href="/vi/3-translated-blog/3.1-blog1/" title="Bài 1"> <i class="fa fa-chevron-left"></i></a>
+		
+		
+			<a class="nav nav-next" href="/vi/3-translated-blog/3.3-blog3/" title="Bài 3" style="margin-right: 0px;"><i class="fa fa-chevron-right"></i></a>
+		
+	
+    </div>
+
+    </section>
+    
+    <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
+      <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
+    </div>
+    <script src="/js/clipboard.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1758520064"></script>
+    <script src="/js/jquery.sticky.js?1758520064"></script>
+    <script src="/js/featherlight.min.js?1758520064"></script>
+    <script src="/js/highlight.pack.js?1758520064"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="/js/modernizr.custom-3.6.0.js?1758520064"></script>
+    <script src="/js/learn.js?1758520064"></script>
+    <script src="/js/hugo-learn.js?1758520064"></script>
+
+    <link href="/mermaid/mermaid.css?1758520064" rel="stylesheet" />
+    <script src="/mermaid/mermaid.js?1758520064"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-158079754-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+  </body>
+</html>

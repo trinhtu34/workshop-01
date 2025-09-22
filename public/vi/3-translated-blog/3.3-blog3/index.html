@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="vi" class="js csstransforms3d">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Hugo 0.148.2">
+    <meta name="description" content="">
+<meta name="author" content="trinhngoctu007@gmail.com">
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+
+    <title>Bài 3 :: Triển khai theo Blue-Green với Lambda và Step Functions</title>
+
+    
+    <link href="/css/nucleus.css?1758520064" rel="stylesheet">
+    <link href="/css/fontawesome-all.min.css?1758520064" rel="stylesheet">
+    <link href="/css/hybrid.css?1758520064" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1758520064" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1758520064" rel="stylesheet">
+    <link href="/css/auto-complete.css?1758520064" rel="stylesheet">
+    <link href="/css/atom-one-dark-reasonable.css?1758520064" rel="stylesheet">
+    <link href="/css/theme.css?1758520064" rel="stylesheet">
+    <link href="/css/hugo-theme.css?1758520064" rel="stylesheet">
+    
+    <link href="/css/theme-workshop.css?1758520064" rel="stylesheet">
+    
+    
+
+    <script src="/js/jquery-3.3.1.min.js?1758520064"></script>
+
+    <style>
+      :root #header + #content > #left > #rlblock_left{
+          display:none !important;
+      }
+      
+    </style>
+    
+  </head>
+  <body class="" data-url="/vi/3-translated-blog/3.3-blog3/">
+    <nav id="sidebar"
+  class="showVisitedLinks">
+
+  
+  
+  <div id="header-wrapper">
+    <div id="header">
+      <a id="logo" href="/">
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff;}.cls-2{fill:#f90;fill-rule:evenodd;}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09,10.85a4.7,4.7,0,0,0,.19,1.48,7.73,7.73,0,0,0,.54,1.19.77.77,0,0,1,.12.38.64.64,0,0,1-.32.49l-1,.7a.83.83,0,0,1-.44.15.69.69,0,0,1-.49-.23,3.8,3.8,0,0,1-.6-.77q-.25-.42-.51-1a6.14,6.14,0,0,1-4.89,2.3,4.54,4.54,0,0,1-3.32-1.19,4.27,4.27,0,0,1-1.22-3.2A4.28,4.28,0,0,1,3.61,7.75,6.06,6.06,0,0,1,7.69,6.46a12.47,12.47,0,0,1,1.76.13q.92.13,1.91.36V5.73a3.65,3.65,0,0,0-.79-2.66A3.81,3.81,0,0,0,7.86,2.3a7.71,7.71,0,0,0-1.79.22,12.78,12.78,0,0,0-1.79.57,4.55,4.55,0,0,1-.58.22l-.26,0q-.35,0-.35-.52V2a1.09,1.09,0,0,1,.12-.58,1.2,1.2,0,0,1,.47-.35A10.88,10.88,0,0,1,5.77.32,10.19,10.19,0,0,1,8.36,0a6,6,0,0,1,4.35,1.35,5.49,5.49,0,0,1,1.38,4.09ZM7.34,13.38a5.36,5.36,0,0,0,1.72-.31A3.63,3.63,0,0,0,10.63,12,2.62,2.62,0,0,0,11.19,11a5.63,5.63,0,0,0,.16-1.44v-.7a14.35,14.35,0,0,0-1.53-.28,12.37,12.37,0,0,0-1.56-.1,3.84,3.84,0,0,0-2.47.67A2.34,2.34,0,0,0,5,11a2.35,2.35,0,0,0,.61,1.76A2.4,2.4,0,0,0,7.34,13.38Zm13.35,1.8a1,1,0,0,1-.64-.16,1.3,1.3,0,0,1-.35-.65L15.81,1.51a3,3,0,0,1-.15-.67.36.36,0,0,1,.41-.41H17.7a1,1,0,0,1,.65.16,1.4,1.4,0,0,1,.33.65l2.79,11,2.59-11A1.17,1.17,0,0,1,24.39.6a1.1,1.1,0,0,1,.67-.16H26.4a1.1,1.1,0,0,1,.67.16,1.17,1.17,0,0,1,.32.65L30,12.39,32.88,1.25A1.39,1.39,0,0,1,33.22.6a1,1,0,0,1,.65-.16h1.54a.36.36,0,0,1,.41.41,1.36,1.36,0,0,1,0,.26,3.64,3.64,0,0,1-.12.41l-4,12.86a1.3,1.3,0,0,1-.35.65,1,1,0,0,1-.64.16H29.25a1,1,0,0,1-.67-.17,1.26,1.26,0,0,1-.32-.67L25.67,3.64,23.11,14.34a1.26,1.26,0,0,1-.32.67,1,1,0,0,1-.67.17Zm21.36.44a11.28,11.28,0,0,1-2.56-.29,7.44,7.44,0,0,1-1.92-.67,1,1,0,0,1-.61-.93v-.84q0-.52.38-.52a.9.9,0,0,1,.31.06l.42.17a8.77,8.77,0,0,0,1.83.58,9.78,9.78,0,0,0,2,.2,4.48,4.48,0,0,0,2.43-.55,1.76,1.76,0,0,0,.86-1.57,1.61,1.61,0,0,0-.45-1.16A4.29,4.29,0,0,0,43,9.22l-2.41-.76A5.15,5.15,0,0,1,38,6.78a3.94,3.94,0,0,1-.83-2.41,3.7,3.7,0,0,1,.45-1.85,4.47,4.47,0,0,1,1.19-1.37A5.27,5.27,0,0,1,40.51.29,7.4,7.4,0,0,1,42.6,0a8.87,8.87,0,0,1,1.12.07q.57.07,1.08.19t.95.26a4.27,4.27,0,0,1,.7.29,1.59,1.59,0,0,1,.49.41.94.94,0,0,1,.15.55v.79q0,.52-.38.52a1.76,1.76,0,0,1-.64-.2,7.74,7.74,0,0,0-3.2-.64,4.37,4.37,0,0,0-2.21.47,1.6,1.6,0,0,0-.79,1.48,1.58,1.58,0,0,0,.49,1.18,4.94,4.94,0,0,0,1.83.92L44.55,7a5.08,5.08,0,0,1,2.57,1.6A3.76,3.76,0,0,1,47.9,11a4.21,4.21,0,0,1-.44,1.93,4.4,4.4,0,0,1-1.21,1.47,5.43,5.43,0,0,1-1.85.93A8.25,8.25,0,0,1,42.05,15.62Z"></path><path class="cls-2" d="M45.19,23.81C39.72,27.85,31.78,30,25,30A36.64,36.64,0,0,1,.22,20.57c-.51-.46-.06-1.09.56-.74A49.78,49.78,0,0,0,25.53,26.4,49.23,49.23,0,0,0,44.4,22.53C45.32,22.14,46.1,23.14,45.19,23.81Z"></path><path class="cls-2" d="M47.47,21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74,3.13-2.2,8.27-1.57,8.86-.83s-.16,5.89-3.09,8.35c-.45.38-.88.18-.68-.32C46.69,25.8,48.17,22.11,47.47,21.21Z"></path></svg>
+
+</a>
+
+    </div>
+    
+    <div class="searchbox">
+    <label for="search-by"><i class="fas fa-search"></i></label>
+    <input data-search-input id="search-by" type="search"
+        placeholder="Search...">
+    <span data-search-clear><i class="fas fa-times"></i></span>
+</div>
+
+<script type="text/javascript" src="/js/lunr.min.js?1758520064"></script>
+<script type="text/javascript" src="/js/auto-complete.js?1758520064"></script>
+<script type="text/javascript">
+    
+        var baseurl = "\/\/localhost:1313\/\/vi";
+    
+</script>
+<script type="text/javascript" src="/js/search.js?1758520064"></script>
+
+
+
+    
+  </div>
+
+  <div class="highlightable">
+    <ul class="topics">
+
+      
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/" title="Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/">
+     <b> 1. </b> Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.1-week1/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.1-week1/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.10-week10/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.10-week10/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.11-week11/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.11-week11/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.12-week12/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.12-week12/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.7-week7/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.7-week7/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.2-week2/" title="1.1. Week 2 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.2-week2/">
+     <b> 1. </b> 1.1. Week 2 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.3-week3/" title="1.1. Week 3 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.3-week3/">
+     <b> 1. </b> 1.1. Week 3 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.5-week5/" title="1.1. Week 5 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.5-week5/">
+     <b> 1. </b> 1.1. Week 5 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.6-week6/" title="1.1. Week 6 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.6-week6/">
+     <b> 1. </b> 1.1. Week 6 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.4-week4/" title="1.1. Week 4 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.4-week4/">
+     <b> 1.4 </b> 1.1. Week 4 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.8-week8/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.8-week8/">
+     <b> 1.8 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.9-week9/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.9-week9/">
+     <b> 1.9 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/2-proposal/" title="Proposal" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/2-proposal/">
+     <b> 2. </b> Proposal
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/" title="Các bài viết đã dịch" class="dd-item 
+        parent
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/">
+     <b> 3. </b> Các bài viết đã dịch
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.1-blog1/" title="Bài 1" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.1-blog1/">
+     <b> 3.1 </b> Bài 1
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.2-blog2/" title="Bài 2" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.2-blog2/">
+     <b> 3.2 </b> Bài 2
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.3-blog3/" title="Bài 3" class="dd-item 
+        
+        active
+        
+        ">
+  <a href="/vi/3-translated-blog/3.3-blog3/">
+     <b> 3.3 </b> Bài 3
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.4-blog4/" title="Bài 4" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.4-blog4/">
+     <b> 3.4 </b> Bài 4
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.5-blog5/" title="Bài 5" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.5-blog5/">
+     <b> 3.5 </b> Bài 5
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.6-blog6/" title="Bài 6" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.6-blog6/">
+     <b> 3.6 </b> Bài 6
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/4-event-participated/" title="Sự kiện đã tham gia" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/4-event-participated/">
+     <b> 4. </b> Sự kiện đã tham gia
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/5-workshop/" title="Workshop" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/5-workshop/">
+     <b> 5. </b> Workshop
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/6-self-assessment/" title="Tự đánh giá" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/6-self-assessment/">
+     <b> 6. </b> Tự đánh giá
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/7-sharing-and-feedback/" title="Tạo CICD Pipline" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/7-sharing-and-feedback/">
+     <b> 7 </b> Tạo CICD Pipline
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+    </ul>
+
+    
+    
+    <section id="shortcuts">
+      <h3>More</h3>
+      <ul>
+        
+        <li>
+          <a class="padding" href="https://www.facebook.com/groups/awsstudygroupfcj/"><i class='fab fa-facebook'></i> AWS Study Group</a>
+        </li>
+        
+      </ul>
+    </section>
+    
+
+    
+    <section id="prefooter">
+      <hr />
+      <ul>
+        
+        <li>
+          <a class="padding">
+            <i class="fas fa-language fa-fw"></i>
+            <div class="select-style">
+              <select id="select-language" onchange="location = this.value;">
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="en"
+                  value="//localhost:1313/3-translated-blog/3.3-blog3/">English</option>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="vi"
+                  value="//localhost:1313/vi/3-translated-blog/3.3-blog3/" selected>Tiếng Việt</option>
+                
+                
+                
+                
+              </select>
+              <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                width="255px" height="255px" viewBox="0 0 255 255"
+                style="enable-background:new 0 0 255 255;" xml:space="preserve">
+                <g>
+                  <g id="arrow-drop-down">
+                    <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </a>
+        </li>
+        
+
+        
+        <li><a class="padding" href="#" data-clear-history-toggle><i
+              class="fas fa-history fa-fw"></i> Clear History</a></li>
+        
+      </ul>
+    </section>
+    
+    <section id="footer">
+      <left>
+    
+     <b> Workshop</b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7920860&style=0038&nbdigits=9&type=page&initCount=0" title="Migrate" Alt="web counter"   border="0" /></a>  <br>
+     <b> <a href="https://cloudjourney.awsstudygroup.com/">Cloud Journey</a></b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7830807&style=0038&nbdigits=9&type=page&initCount=0" title="Total CLoud Journey" Alt="web counter"   border="0"   />
+     
+</left>
+<left>
+    <br>
+    <br>
+        <b> Last Updated </b> <br>
+        <i><font color=orange>02-09-2025</font></i>
+    </left>
+    <left>
+        <br>
+        <br>
+            <b> Team </b> <br>
+           
+            <i> <a href="https://www.linkedin.com/in/tutrinhngoc/"  style="color:orange">Tú Trịnh  </a> <br>
+               
+        </i>
+        </left>
+
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    </section>
+  </div>
+</nav>
+
+
+
+
+        <section id="body">
+        <div id="overlay"></div>
+        <div class="padding highlightable">
+              
+              <div>
+                <div id="top-bar">
+                
+                
+                <div id="breadcrumbs" itemscope="" itemtype="http://data-vocabulary.org/Breadcrumb">
+                    <span id="sidebar-toggle-span">
+                        <a href="#" id="sidebar-toggle" data-sidebar-toggle="">
+                          <i class="fas fa-bars"></i>
+                        </a>
+                    </span>
+                  
+                  <span id="toc-menu"><i class="fas fa-list-alt"></i></span>
+                  
+                  <span class="links">
+                 
+                 
+                    
+          
+          
+            
+            
+          
+          
+            
+            
+          
+          
+            <a href='/vi/'>Workshop</a> > <a href='/vi/3-translated-blog/'>Các bài viết đã dịch</a> > Bài 3
+          
+        
+          
+        
+          
+        
+                 
+                  </span>
+                </div>
+                
+                    <div class="progress">
+    <div class="wrapper">
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#tổng-quan-về-giải-pháp">Tổng quan về giải pháp</a></li>
+    <li><a href="#điều-kiện-tiên-quyết">Điều kiện tiên quyết</a></li>
+    <li><a href="#thiết-lập-điều-tra-cloudwatch">Thiết lập điều tra CloudWatch</a></li>
+    <li><a href="#thử-nghiệm-giải-pháp">Thử nghiệm giải pháp</a></li>
+    <li><a href="#tương-tác-với-các-điều-tra-thông-qua-slack">Tương tác với các điều tra thông qua Slack</a></li>
+    <li><a href="#dọn-dẹp">Dọn dẹp</a></li>
+    <li><a href="#tổng-kết">Tổng kết</a></li>
+    <li><a href="#về-các-tác-giả">Về các tác giả</a></li>
+  </ul>
+</nav>
+    </div>
+</div>
+
+                
+              </div>
+            </div>
+            
+        <div id="head-tags">
+        
+        </div>
+        
+        <div id="body-inner">
+          
+            <h1>
+              
+              Bài 3
+            </h1>
+          
+
+        
+
+
+
+	<h1 id="tối-ưu-hóa-quá-tình-khắc-phục-sự-cố-devops--tích-hợp-các-điều-tra-cloudwatch-cùng-với-slack">Tối ưu hóa quá tình khắc phục sự cố DevOps : Tích hợp các điều tra CloudWatch cùng với Slack</h1>
+<p><strong>Tác giả :</strong> Paige Broderick , Dalier Garcia Leyva, và Shauna Wynn</p>
+<p><strong>Ngày đăng:</strong> 21 tháng 07 năm 2025</p>
+<p><strong>Danh mục:</strong> AWS DevOps &amp; Developer Productivity Blog</p>
+<hr>
+<p>Cảnh báo cơ sở hạ tầng đặt ra thách thức cho đội DevOps , đặc biệt là khi chúng phát sinh ngoài giờ làm việc thông thường . Sự phức tạp không chỉ nằm ở việc tiếp nhận thông báo , mà còn ở việc nhanh chóng đánh giá mức độ nghiêm trọng và xác định nguyên nhân gốc rễ . Thách thức này càng trở nên nghiêm trọng hơn khi sự gián đoạn dịch vụ ở đầu nguồn lan rộng thanh nhiều cảnh báo ở đầu nguồn , tạo ra sự nhầm lẫn về thông báo , che giấu nguồn gốc thực sự của vấn đề . Các đội DevOps thấy mình đang làm việc ngược lại trong một mạng lưới phức tạp các dịch vụ kết nối với nhau , không chắc chắn nên bắt đầu điều tra ở cấp độ ứng udngj , mạng hay cơ sở hạ tầng .</p>
+<p>Để giảm thời gian giải quyết và phân tích nguyên nhân gốc rễ của cảnh báo , AWS đã giới thiệu <a href="https://aws.amazon.com/vi/about-aws/whats-new/2025/06/ga-accelerate-troubleshooting-amazon-cloudwatch-investigations/">CloudWatch Investigations</a> , một khả năng được tạo ra bởi AI tạo sinh bên trong Amazon CloudWatch . Được tăng cường bởi <a href="https://aws.amazon.com/vi/q/developer/">Amazon Q Developer</a> , một trợ lý AI tạo sinh tông rhopwj dành cho phát triển phần mềm , CloudWatch Investigations phân tích nhiều số liệu , logs , và sự kiện deployment để đưa ra đề xuất khắc phục và phân tích nguyên nhân gốc rễ , giúp giảm thời gian giải quyết cảnh báo . Một lợi thế quan trọng của tính năng này là khả năng tích hợp những phát hiện nfy trực tiếp vào Microsoft Teams và Slack , đảm bảo các nhà phát triển và các bên liên quan nhận được cảnh báo ngay lập tức khi sự cố phát sinh . Phương pháp cộng tác tập trung này cho phép các nhóm làm việc hiệu quả cùng nhau , giảm thiểu các nỗ lực trùng lặp và tạo điều kiện giải quyết vấn đề nhất quán trên toàn tổ chức .</p>
+<p>Trong bài đăng trên blog này , chúng tôi sẽ hướng dẫn cách tích hợp CloudWatch Investigations với các kênh Slack và trình bày cách tương tác với các điều tra trong Slack .</p>
+<h2 id="tổng-quan-về-giải-pháp">Tổng quan về giải pháp</h2>
+<p>CloudWatch Investigations có thể được bắt đầu theo <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html">nhiều cách</a> , chẳng hạn như từ thông tin chi tiết về logs , metrics , hoặc alarms hiện có của CloudWatch . Để minh họa các chức năng của CloudWatch Investigations , chúng tôi sẽ sử dụng <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">CloudWatch Alarms</a> trong <a href="https://github.com/aws-samples/one-observability-demo/tree/main">một trang web mẫu</a> có sẵn trong GitHub <a href="https://github.com/aws-samples">aws-samples</a> . Các bước triển khai ứng dụng web này trong môi trường AWS của bạn thông qua một CloudFormation Template , có thể tìm thấy <a href="https://github.com/aws-samples/one-observability-demo/tree/main">ở đây</a> . Bạn có thể tìm hiểu thêm về kiến trúc của resource được triển khai trong <a href="https://catalog.workshops.aws/observability/en-US">AWS One Observability workshop</a> . Nếu bạn chọn triển khai ứng dụng web mẫu , bạn sẽ chịu trách nhiệm cho tất cả các khoản phí dịch vụ liên quan đến việc triển khai CloudFormation Template . Ngoài ra , bạn có thể sử dụng các CloudWatch Alarms hiện có trong môi trường của mình . Ví dụ về các CloudWatch Alarm phổ biến bao gồm : MemoryUtilization , CPUUtiliziation , 5xxErrors , 4xxErrors . Danh sách đầy đủ của các cảnh báo có sẵn được tìm thấy <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Best_Practice_Recommended_Alarms_AWS_Services.html#S3">tại đây</a></p>
+<p>Trong bài viết này , chúng ta sẽ sử dụng một alarm được cấu hình sẵn để theo dõi thời gian phản hồi bất thường của một trong cách dịch vụ website , được hỗ trở bởi Application Load Balancer . Khi alarm được kích hoạt , CloudWatch Investigations tự động thêm 1 điều tra , phân tích cả hai trạng thái alarm hiện tại và lịch sử event trong vòng 90 ngày của CloudTrail để đưa ra giả thuyết và xác định nguyên nhân gốc rễ tiềm ẩn . Thông tin chi tiết về điều tra sẽ được công bố lên kênh Slack thông qua <a href="https://docs.aws.amazon.com/chatbot/">Amazon Q Developer trong ứng dụng Chat</a> và <a href="https://aws.amazon.com/sns/">Simple Notification Service(SNS)</a></p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i1.png" alt="image1">
+<em>Hình 1 . Sơ đồ kiến trúc của các dịch vụ liên quan đến tích hợp điều tra trong Slack</em></p>
+<h2 id="điều-kiện-tiên-quyết">Điều kiện tiên quyết</h2>
+<ol>
+<li>
+<p>Khởi chạy Amazon CloudFormation Template được liên kết với một Observability lab được nêu trong <a href="https://github.com/aws-samples/one-observability-demo/tree/main">AWS Samples GitHub.</a></p>
+</li>
+<li>
+<p>Thiết lập một Standard Amazon SNS topic bằng cách làm theo hướng dẫn <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html">tại đây</a> . Để cho phép CloudWatch investigations gửi thông báo đến Slack , bạn phải thêm access policy vào Amazon SNS topic , một ví dụ có thể tìm thấy <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations-Integrations.html#Investigations-Integrations-Chat-policy">ở đây</a></p>
+</li>
+<li>
+<p>Khi cấu hình SNS topic hoàn tất , hãy điều hướng tới Amazon Q Developer trong Chat Application (trước đây là AWS Chatbot) để cấu hình tích hợp giữa Amazon Q và Slack bằng cách làm theo hướng dẫn được nêu <a href="https://docs.aws.amazon.com/chatbot/latest/adminguide/slack-setup.html">tại đây</a> . Để cho phép thành viên kênh tương tác với điều tra trong Slack , hãy thêm các permission template sau vào Channel role settings : Notification Permission , Amazon Q Permission , và Amazon Q Operations assistant permissions . Chi tiết về các permissions có thể được tìm thấy <a href="https://docs.aws.amazon.com/chatbot/latest/adminguide/understanding-permissions.html#role-settings">tại đây</a> .</p>
+</li>
+</ol>
+<h2 id="thiết-lập-điều-tra-cloudwatch">Thiết lập điều tra CloudWatch</h2>
+<p>Để bắt đầu , hãy điều hướng tới <a href="https://us-east-1.console.aws.amazon.com/cloudwatch/?ca-oauth-flow-id=NsQn&amp;region=us-east-1">Amazon CloudWatch console</a> . Chọn <strong>AI Operations</strong> và sau đó là <strong>Configuration</strong> .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i2.png" alt="image1">
+<em>Hình 2. Nút cấu hình cho tài khoản này trong AWS Console</em></p>
+<p>Trước khi chúng ta có thể thiết lập investigation , chúng ta cần tạo một investigation group . Đây là cấu trúc tổ chức để quản lý các thuộc tính chung của cuộc điều tra , chẳng hạn như yêu cầu lưu giữ , mã hóa , quyền truy cập và SNS topic được liên kết . Nhấn vào <strong>Configure for this account</strong> và làm theo hướng dẫn trong bảng điều khiển để thiết lập investigation group . Giải thích chi tiết cho từng hướng dẫn có trong tài liệu <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations-GetStarted.html#Investigations-GetStarted-Group">tại đây</a> . Trong bản demo này , chúng tôi đã giữ nguyên các tùy chọn mặc định cho bước 1 và 2 của hướng dẫn . Ở bước 3 , vui lòng chọn SNS topic hiện có đã tạo trong phần điều kiện tiên quyết .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i3.png" alt="image1">
+<em>Hình 3. Chọn SNS topic cho Q Developer Operational Insights</em></p>
+<p>Đối với investigation trigger , chúng ta sẽ sử dụng một alarm hiện có được tạo bởi CloudFormation đã đề cập ở đầu bài viết . Cảnh bảo mẫu có tên là :</p>
+<p><code>ApplicationInsights/Services/AWS/ApplicationELB/TargetResponseTime/app/Servic-lista-... </code></p>
+<p>và nó chuyển sang trạng thái <strong>ALARM</strong> khi một trong các dịch vụ web được hỗ trợ bởi Application Load Balancer gặp phải thời gian phản hồi bất thường .</p>
+<p>Để cấu hình alarm này để tự động bắt đầu điều tra khi nó chuyển sang trạng thái ALARM</p>
+<ol>
+<li>Vào CloudWatch console , chọn <strong>Alarms</strong> , <strong>All alarms</strong></li>
+<li>Tìm kiếm tên alarm và click vào</li>
+<li>Chọn <strong>Actions</strong> , <strong>Edit</strong></li>
+<li>Chọn <strong>Next</strong> một lần để bỏ qua phần metrcis và conditión</li>
+<li>Chọn <strong>Add investigation action</strong> và sau đó chọn investigation group của bạn như được nêu trong hình 4</li>
+<li>Chọn <strong>Skip to Preview and create</strong> , sau đó chọn <strong>Update alarm</strong></li>
+</ol>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i4.png" alt="image1">
+<em>Cấu hình alarm để tự động bắt đầu investigations</em></p>
+<h2 id="thử-nghiệm-giải-pháp">Thử nghiệm giải pháp</h2>
+<p>Ở thời điểm này , chúng ta đã sẵn sàng để thử nghiệm giải pháp . Để mô phỏng tình trạng quá tải lưu lượng truy cập trang web và kích hoạt alarm , chúng ta sẽ sử dụng các tác vụ Amazon ECS được triển khai như một phân của ứng dụng web mẫu . Mở CloudShell và chạy lệnh như sau :</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>PETLISTADOPTIONS_CLUSTER<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>aws ecs list-clusters | jq <span style="color:#e6db74">&#39;.clusterArns[]|select(contains(&#34;PetList&#34;))&#39;</span> -r<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>TRAFFICGENERATOR_SERVICE<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>aws ecs list-services --cluster $PETLISTADOPTIONS_CLUSTER | jq <span style="color:#e6db74">&#39;.serviceArns[]|select(contains(&#34;trafficgenerator&#34;))&#39;</span> -r<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>aws ecs update-service --cluster $PETLISTADOPTIONS_CLUSTER --service $TRAFFICGENERATOR_SERVICE --desired-count <span style="color:#ae81ff">5</span>
+</span></span></code></pre></div><p>Lệnh này sẽ khởi chạy 5 task tạo lưu lượng truy cập Amazon ECS . Khi các tasks đang chạy (sau khoảng 5 phút), ALB sẽ bị quá tải với các yêu cầu , buộc alarm chuyển sang trạng thái ALARM như minh họa bên dưới . Bạn cũng sẽ thấy một investigation mới được tạo ra .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i5.png" alt="image1">
+<em>Hình 5. CloudWatch Alarm trong trạng thái ALARM</em></p>
+<h2 id="tương-tác-với-các-điều-tra-thông-qua-slack">Tương tác với các điều tra thông qua Slack</h2>
+<p>Khi alarm được kích hoạt , một investigation sẽ được bắt đầu . Vì chúng ta đã liên kết một investigation với một Amazon SNS topic và đã đăng ký Slack là subscriptions với topic đó , chúng ta có thể thấy một thông báo từ Amazon Q trong kệnh Slack của mình như trong hình 6 .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i6.png" alt="image1">
+<em>Hình 6. Slack thông báo cho investigation đang mở</em></p>
+<p>Trong Slack , các thành viên kênh có thể chấp nhận các giả thuyết hữu ích và loại bỏ các giả thuyết không hữu ích bằng cách nhấp vào nút <strong>Accept</strong> hoặc <strong>Discard</strong> . Họ cũng có thể thêm ghi chú dạng văn bản về các quan sát hoặc bằng chứng vào investigation bằng cách nhấp vào nút <strong>Add Note</strong> . Amazon Q sẽ phản hồi các tin nhắn trong cùng một chuỗi với tin nhắn investigation ban đầu . Các thành viên kênh csex có thể theo dõi ai đã chấp nhận hoặc loại bỏ tin nhắn , cũng như các ghi chú được tạo về investigation . Điều này nhấn mạnh sức mạnh của việc tích hợp Slack , vì các nhóm có thể cộng tác trong investigation và theo dõi ai đang tích cực làm việc trên đó . Điều quan trọng cần lưu ý là CloudWatch Investigations sử dụng AI tạo sinh và có thể đưa ra các đề xuất khác với những đề xuất bên dưới dựa trên môi trường tài khoản cụ thể của bạn .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i7.png" alt="image1">
+<em>Hình 7. Chấp nhận hoặc loại bỏ các đề xuất investigation từ Slack</em></p>
+<p>Khi được tích hợp với Slack , CloudWatch Investigation có thể cung cấp các đề xuất và giả thuyết nguyên nhân gốc rễ . Các thành viên kênh có quyền phù hợp có thể truy cập số liệu , biểu đồ và thông tin bổ sung liên quan đến investigation bằng cách ấn vào tiêu đề màu xanh lam ở đầu thông báo investigation . Liên kết này sẽ chuyển hướng người dùng đến nguồn cấp dữ liệu CloudWatch Investigations trong bảng điều khiển AWS như minh họa trong hình 8 bên dưới .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i8.png" alt="image1">
+<em>Hình 8. CloudWatch Investigations trong bảng điều khiển CloudWatch</em></p>
+<p>Việc tích hợp CloudWatch Investigations với các kênh Slack hoặc Teams giúp các developers dễ dàng theo dõi các vấn đề phát sinh và đưa ra các khuyến nghị cụ thể để giảm thời gian giải quyết cảnh báo . Các nút <strong>Accept</strong> hoặc <strong>Discard</strong> giúp dễ dàng theo dõi ai đang tích cực điều tra , từ đó thúc đẩy văn hóa hợp tác . Điều tuyệt vời nhất ? Việc tích hợp rất nhanh chóng , đặc biệt là với các cảnh báo hiện có .</p>
+<h2 id="dọn-dẹp">Dọn dẹp</h2>
+<p>Nếu bạn đã khởi chạy CloudFormation template được đề cập ở đầu bài viết này , các dịch vụ sẽ tiếp tục chạy trừ khi bạn xóa chúng . Để đảm bảo bạn không bị tính phí sử dụng tài nguyên sau bản demo , vui lòng làm theo các bước dưới đây để xoa các tài nguyên đã tạo trong các bước thực hiện trên bài viết này .</p>
+<ol>
+<li>Xóa Amazon Q trong tích hợp Slack của ứng dụng Chat bằng cách ấn vào <strong>Remove Workspace Integration</strong> và chính sách được giải thích <a href="https://docs.aws.amazon.com/chatbot/latest/adminguide/delete-org-pol.html">tại đây</a></li>
+<li>Xóa SNS topic và subscription được giải thích <a href="https://docs.aws.amazon.com/sns/latest/dg/sns-delete-subscription-topic.html">tại đây</a></li>
+<li>Loại bỏ CloudWatch Investigations được giải thích <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations-Manage.html">tại đây</a></li>
+<li>Xóa images ở ECR Repository có tên là <code>cdk-…-container-assets…</code> được giải thích <a href="https://docs.aws.amazon.com/AmazonECR/latest/userguide/delete_image.html">tại đây</a></li>
+<li>Mở CloudShell console hoặc AWS CLI và thực thi 2 lệnh bên dưới :</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl https://raw.githubusercontent.com/aws-samples/one-observability-demo/main/PetAdoptions/cdk/pet_stack/resources/destroy_stack.sh | bash
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>aws cloudformation delete-stack –stack-name CDKToolkit
+</span></span></code></pre></div><p>Sau khi thực thi các lệnh bên trên , tài nguyên của demo nên bị hủy . Vui lòng kiểm tra bảng điều khiển của CloudFormation để phòng trường hợp có lỗi tiềm ẩn .</p>
+<h2 id="tổng-kết">Tổng kết</h2>
+<p>Tính năng CloudWatch Investigations mới giúp giảm thời gian xử lý cảnh báo cho các nhóm phát triển bằng cách cung cấp thông tin chi tiết và khuyến nghị hữu ích . Việc kết nối các cuộc điều tra với hình thức giao tiếp chính của nhóm , chẳng hạn như Teams hoặc Slack , rất dễ dàng để cải thiện khả năng nhận biết và tương tác với thông báo . Để tìm hiểu thêm về các tính năng của CluodWatch Investigations , hãy xem <a href="https://aws.amazon.com/vi/blogs/aws/investigate-and-remediate-operational-issues-with-amazon-q-developer/">thông báo tính năng</a>  và <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html">tài liệu hướng dẫn sử dụng</a> .</p>
+<h2 id="về-các-tác-giả">Về các tác giả</h2>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i9.png" alt="image1">
+<em>Paige Broderick</em></p>
+<p>Paige Broderick là một Solution Architect tại AWS , chuyên làm việc với khách hàng doanh nghiệp để giúp họ đạt được các mục tiêu AWS . Cô ấy chuyên về vận hành đám mây , tập trung vào quản trị và vận dùng AWS để phát triển các giải pháp sản xuất thông minh . Ngoài giờ làm việc , Paige là một người đam mê chạy bộ và có thể đang tập luyện cho cuộc đua marathon tiếp theo của mình .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i10.png" alt="image1">
+<em>Dalier Garcia Leyva</em></p>
+<p>Dalier gia nhập đội ngũ Solution Architecture vào giữa năm 2024 sau vài năm cung cấp các giải pháp kỹ thuật phức tạp cho bộ phận hỗ trợ doanh nghiệp . Anh ấy đam mê vận hành và quản trị đám mây , đồng thời giúp khách hàng dễ dàng quản lý đám mây hàng ngày . Ngoài công việc , anh ấy còn là một người làm vườn nhiệt huyết .</p>
+<p><img src="/images/3-blog/3.3-blog3/blog-3-i11.png" alt="image1">
+<em>Shauna Wynn</em></p>
+<p>Shauna Wynn là Solution Architect tại AWS , chuyên hỗ trwoj khách hàng áp dụng các giải pháp đám mây . Cô tâm huyết với việc hướng dẫn các Solution Architects , giúp họ phát triển các kỹ năng cơ bản cần thiết để thành thạo trong lĩnh vực đám mây . Trọng tâm của cô trong việc xây dựng nền tảng kỹ thuật vững chắc đã góp phần định hình thế hệ Solutions Architects tiếp theo .</p>
+
+
+
+
+
+<footer class=" footline" >
+	
+</footer>
+
+        
+        </div> 
+        
+
+      </div>
+
+    <div id="navigation">
+        
+        
+        
+        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+        
+        
+
+
+	 
+	 
+		
+			<a class="nav nav-prev" href="/vi/3-translated-blog/3.2-blog2/" title="Bài 2"> <i class="fa fa-chevron-left"></i></a>
+		
+		
+			<a class="nav nav-next" href="/vi/3-translated-blog/3.4-blog4/" title="Bài 4" style="margin-right: 0px;"><i class="fa fa-chevron-right"></i></a>
+		
+	
+    </div>
+
+    </section>
+    
+    <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
+      <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
+    </div>
+    <script src="/js/clipboard.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1758520064"></script>
+    <script src="/js/jquery.sticky.js?1758520064"></script>
+    <script src="/js/featherlight.min.js?1758520064"></script>
+    <script src="/js/highlight.pack.js?1758520064"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="/js/modernizr.custom-3.6.0.js?1758520064"></script>
+    <script src="/js/learn.js?1758520064"></script>
+    <script src="/js/hugo-learn.js?1758520064"></script>
+
+    <link href="/mermaid/mermaid.css?1758520064" rel="stylesheet" />
+    <script src="/mermaid/mermaid.js?1758520064"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-158079754-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+  </body>
+</html>

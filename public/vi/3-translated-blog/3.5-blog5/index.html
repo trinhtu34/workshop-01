@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="vi" class="js csstransforms3d">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Hugo 0.148.2">
+    <meta name="description" content="">
+<meta name="author" content="trinhngoctu007@gmail.com">
+
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+
+    <title>Bài 5 :: Triển khai theo Blue-Green với Lambda và Step Functions</title>
+
+    
+    <link href="/css/nucleus.css?1758520064" rel="stylesheet">
+    <link href="/css/fontawesome-all.min.css?1758520064" rel="stylesheet">
+    <link href="/css/hybrid.css?1758520064" rel="stylesheet">
+    <link href="/css/featherlight.min.css?1758520064" rel="stylesheet">
+    <link href="/css/perfect-scrollbar.min.css?1758520064" rel="stylesheet">
+    <link href="/css/auto-complete.css?1758520064" rel="stylesheet">
+    <link href="/css/atom-one-dark-reasonable.css?1758520064" rel="stylesheet">
+    <link href="/css/theme.css?1758520064" rel="stylesheet">
+    <link href="/css/hugo-theme.css?1758520064" rel="stylesheet">
+    
+    <link href="/css/theme-workshop.css?1758520064" rel="stylesheet">
+    
+    
+
+    <script src="/js/jquery-3.3.1.min.js?1758520064"></script>
+
+    <style>
+      :root #header + #content > #left > #rlblock_left{
+          display:none !important;
+      }
+      
+    </style>
+    
+  </head>
+  <body class="" data-url="/vi/3-translated-blog/3.5-blog5/">
+    <nav id="sidebar"
+  class="showVisitedLinks">
+
+  
+  
+  <div id="header-wrapper">
+    <div id="header">
+      <a id="logo" href="/">
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff;}.cls-2{fill:#f90;fill-rule:evenodd;}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09,10.85a4.7,4.7,0,0,0,.19,1.48,7.73,7.73,0,0,0,.54,1.19.77.77,0,0,1,.12.38.64.64,0,0,1-.32.49l-1,.7a.83.83,0,0,1-.44.15.69.69,0,0,1-.49-.23,3.8,3.8,0,0,1-.6-.77q-.25-.42-.51-1a6.14,6.14,0,0,1-4.89,2.3,4.54,4.54,0,0,1-3.32-1.19,4.27,4.27,0,0,1-1.22-3.2A4.28,4.28,0,0,1,3.61,7.75,6.06,6.06,0,0,1,7.69,6.46a12.47,12.47,0,0,1,1.76.13q.92.13,1.91.36V5.73a3.65,3.65,0,0,0-.79-2.66A3.81,3.81,0,0,0,7.86,2.3a7.71,7.71,0,0,0-1.79.22,12.78,12.78,0,0,0-1.79.57,4.55,4.55,0,0,1-.58.22l-.26,0q-.35,0-.35-.52V2a1.09,1.09,0,0,1,.12-.58,1.2,1.2,0,0,1,.47-.35A10.88,10.88,0,0,1,5.77.32,10.19,10.19,0,0,1,8.36,0a6,6,0,0,1,4.35,1.35,5.49,5.49,0,0,1,1.38,4.09ZM7.34,13.38a5.36,5.36,0,0,0,1.72-.31A3.63,3.63,0,0,0,10.63,12,2.62,2.62,0,0,0,11.19,11a5.63,5.63,0,0,0,.16-1.44v-.7a14.35,14.35,0,0,0-1.53-.28,12.37,12.37,0,0,0-1.56-.1,3.84,3.84,0,0,0-2.47.67A2.34,2.34,0,0,0,5,11a2.35,2.35,0,0,0,.61,1.76A2.4,2.4,0,0,0,7.34,13.38Zm13.35,1.8a1,1,0,0,1-.64-.16,1.3,1.3,0,0,1-.35-.65L15.81,1.51a3,3,0,0,1-.15-.67.36.36,0,0,1,.41-.41H17.7a1,1,0,0,1,.65.16,1.4,1.4,0,0,1,.33.65l2.79,11,2.59-11A1.17,1.17,0,0,1,24.39.6a1.1,1.1,0,0,1,.67-.16H26.4a1.1,1.1,0,0,1,.67.16,1.17,1.17,0,0,1,.32.65L30,12.39,32.88,1.25A1.39,1.39,0,0,1,33.22.6a1,1,0,0,1,.65-.16h1.54a.36.36,0,0,1,.41.41,1.36,1.36,0,0,1,0,.26,3.64,3.64,0,0,1-.12.41l-4,12.86a1.3,1.3,0,0,1-.35.65,1,1,0,0,1-.64.16H29.25a1,1,0,0,1-.67-.17,1.26,1.26,0,0,1-.32-.67L25.67,3.64,23.11,14.34a1.26,1.26,0,0,1-.32.67,1,1,0,0,1-.67.17Zm21.36.44a11.28,11.28,0,0,1-2.56-.29,7.44,7.44,0,0,1-1.92-.67,1,1,0,0,1-.61-.93v-.84q0-.52.38-.52a.9.9,0,0,1,.31.06l.42.17a8.77,8.77,0,0,0,1.83.58,9.78,9.78,0,0,0,2,.2,4.48,4.48,0,0,0,2.43-.55,1.76,1.76,0,0,0,.86-1.57,1.61,1.61,0,0,0-.45-1.16A4.29,4.29,0,0,0,43,9.22l-2.41-.76A5.15,5.15,0,0,1,38,6.78a3.94,3.94,0,0,1-.83-2.41,3.7,3.7,0,0,1,.45-1.85,4.47,4.47,0,0,1,1.19-1.37A5.27,5.27,0,0,1,40.51.29,7.4,7.4,0,0,1,42.6,0a8.87,8.87,0,0,1,1.12.07q.57.07,1.08.19t.95.26a4.27,4.27,0,0,1,.7.29,1.59,1.59,0,0,1,.49.41.94.94,0,0,1,.15.55v.79q0,.52-.38.52a1.76,1.76,0,0,1-.64-.2,7.74,7.74,0,0,0-3.2-.64,4.37,4.37,0,0,0-2.21.47,1.6,1.6,0,0,0-.79,1.48,1.58,1.58,0,0,0,.49,1.18,4.94,4.94,0,0,0,1.83.92L44.55,7a5.08,5.08,0,0,1,2.57,1.6A3.76,3.76,0,0,1,47.9,11a4.21,4.21,0,0,1-.44,1.93,4.4,4.4,0,0,1-1.21,1.47,5.43,5.43,0,0,1-1.85.93A8.25,8.25,0,0,1,42.05,15.62Z"></path><path class="cls-2" d="M45.19,23.81C39.72,27.85,31.78,30,25,30A36.64,36.64,0,0,1,.22,20.57c-.51-.46-.06-1.09.56-.74A49.78,49.78,0,0,0,25.53,26.4,49.23,49.23,0,0,0,44.4,22.53C45.32,22.14,46.1,23.14,45.19,23.81Z"></path><path class="cls-2" d="M47.47,21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74,3.13-2.2,8.27-1.57,8.86-.83s-.16,5.89-3.09,8.35c-.45.38-.88.18-.68-.32C46.69,25.8,48.17,22.11,47.47,21.21Z"></path></svg>
+
+</a>
+
+    </div>
+    
+    <div class="searchbox">
+    <label for="search-by"><i class="fas fa-search"></i></label>
+    <input data-search-input id="search-by" type="search"
+        placeholder="Search...">
+    <span data-search-clear><i class="fas fa-times"></i></span>
+</div>
+
+<script type="text/javascript" src="/js/lunr.min.js?1758520064"></script>
+<script type="text/javascript" src="/js/auto-complete.js?1758520064"></script>
+<script type="text/javascript">
+    
+        var baseurl = "\/\/localhost:1313\/\/vi";
+    
+</script>
+<script type="text/javascript" src="/js/search.js?1758520064"></script>
+
+
+
+    
+  </div>
+
+  <div class="highlightable">
+    <ul class="topics">
+
+      
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/" title="Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/">
+     <b> 1. </b> Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.1-week1/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.1-week1/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.10-week10/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.10-week10/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.11-week11/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.11-week11/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.12-week12/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.12-week12/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.7-week7/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.7-week7/">
+     <b> 1. </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.2-week2/" title="1.1. Week 2 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.2-week2/">
+     <b> 1. </b> 1.1. Week 2 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.3-week3/" title="1.1. Week 3 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.3-week3/">
+     <b> 1. </b> 1.1. Week 3 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.5-week5/" title="1.1. Week 5 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.5-week5/">
+     <b> 1. </b> 1.1. Week 5 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.6-week6/" title="1.1. Week 6 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.6-week6/">
+     <b> 1. </b> 1.1. Week 6 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.4-week4/" title="1.1. Week 4 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.4-week4/">
+     <b> 1.4 </b> 1.1. Week 4 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.8-week8/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.8-week8/">
+     <b> 1.8 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/1-worklog/1.9-week9/" title="1.1. Week 1 Worklog" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/1-worklog/1.9-week9/">
+     <b> 1.9 </b> 1.1. Week 1 Worklog
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/2-proposal/" title="Proposal" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/2-proposal/">
+     <b> 2. </b> Proposal
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/" title="Các bài viết đã dịch" class="dd-item 
+        parent
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/">
+     <b> 3. </b> Các bài viết đã dịch
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+  <ul>
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.1-blog1/" title="Bài 1" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.1-blog1/">
+     <b> 3.1 </b> Bài 1
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.2-blog2/" title="Bài 2" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.2-blog2/">
+     <b> 3.2 </b> Bài 2
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.3-blog3/" title="Bài 3" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.3-blog3/">
+     <b> 3.3 </b> Bài 3
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.4-blog4/" title="Bài 4" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.4-blog4/">
+     <b> 3.4 </b> Bài 4
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.5-blog5/" title="Bài 5" class="dd-item 
+        
+        active
+        
+        ">
+  <a href="/vi/3-translated-blog/3.5-blog5/">
+     <b> 3.5 </b> Bài 5
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+    
+
+
+
+
+
+
+
+<li data-nav-id="/vi/3-translated-blog/3.6-blog6/" title="Bài 6" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/3-translated-blog/3.6-blog6/">
+     <b> 3.6 </b> Bài 6
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+    
+    
+    
+  </ul>
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/4-event-participated/" title="Sự kiện đã tham gia" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/4-event-participated/">
+     <b> 4. </b> Sự kiện đã tham gia
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/5-workshop/" title="Workshop" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/5-workshop/">
+     <b> 5. </b> Workshop
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/6-self-assessment/" title="Tự đánh giá" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/6-self-assessment/">
+     <b> 6. </b> Tự đánh giá
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+
+
+
+
+
+
+
+<li data-nav-id="/vi/7-sharing-and-feedback/" title="Tạo CICD Pipline" class="dd-item 
+        
+        
+        
+        ">
+  <a href="/vi/7-sharing-and-feedback/">
+     <b> 7 </b> Tạo CICD Pipline
+    
+    <i class="fas fa-check read-icon"></i>
+    
+  </a>
+  
+  
+</li>
+
+
+
+      
+      
+    </ul>
+
+    
+    
+    <section id="shortcuts">
+      <h3>More</h3>
+      <ul>
+        
+        <li>
+          <a class="padding" href="https://www.facebook.com/groups/awsstudygroupfcj/"><i class='fab fa-facebook'></i> AWS Study Group</a>
+        </li>
+        
+      </ul>
+    </section>
+    
+
+    
+    <section id="prefooter">
+      <hr />
+      <ul>
+        
+        <li>
+          <a class="padding">
+            <i class="fas fa-language fa-fw"></i>
+            <div class="select-style">
+              <select id="select-language" onchange="location = this.value;">
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="en"
+                  value="//localhost:1313/3-translated-blog/3.5-blog5/">English</option>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                <option id="vi"
+                  value="//localhost:1313/vi/3-translated-blog/3.5-blog5/" selected>Tiếng Việt</option>
+                
+                
+                
+                
+              </select>
+              <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                width="255px" height="255px" viewBox="0 0 255 255"
+                style="enable-background:new 0 0 255 255;" xml:space="preserve">
+                <g>
+                  <g id="arrow-drop-down">
+                    <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </a>
+        </li>
+        
+
+        
+        <li><a class="padding" href="#" data-clear-history-toggle><i
+              class="fas fa-history fa-fw"></i> Clear History</a></li>
+        
+      </ul>
+    </section>
+    
+    <section id="footer">
+      <left>
+    
+     <b> Workshop</b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7920860&style=0038&nbdigits=9&type=page&initCount=0" title="Migrate" Alt="web counter"   border="0" /></a>  <br>
+     <b> <a href="https://cloudjourney.awsstudygroup.com/">Cloud Journey</a></b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7830807&style=0038&nbdigits=9&type=page&initCount=0" title="Total CLoud Journey" Alt="web counter"   border="0"   />
+     
+</left>
+<left>
+    <br>
+    <br>
+        <b> Last Updated </b> <br>
+        <i><font color=orange>02-09-2025</font></i>
+    </left>
+    <left>
+        <br>
+        <br>
+            <b> Team </b> <br>
+           
+            <i> <a href="https://www.linkedin.com/in/tutrinhngoc/"  style="color:orange">Tú Trịnh  </a> <br>
+               
+        </i>
+        </left>
+
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    </section>
+  </div>
+</nav>
+
+
+
+
+        <section id="body">
+        <div id="overlay"></div>
+        <div class="padding highlightable">
+              
+              <div>
+                <div id="top-bar">
+                
+                
+                <div id="breadcrumbs" itemscope="" itemtype="http://data-vocabulary.org/Breadcrumb">
+                    <span id="sidebar-toggle-span">
+                        <a href="#" id="sidebar-toggle" data-sidebar-toggle="">
+                          <i class="fas fa-bars"></i>
+                        </a>
+                    </span>
+                  
+                  <span id="toc-menu"><i class="fas fa-list-alt"></i></span>
+                  
+                  <span class="links">
+                 
+                 
+                    
+          
+          
+            
+            
+          
+          
+            
+            
+          
+          
+            <a href='/vi/'>Workshop</a> > <a href='/vi/3-translated-blog/'>Các bài viết đã dịch</a> > Bài 5
+          
+        
+          
+        
+          
+        
+                 
+                  </span>
+                </div>
+                
+                    <div class="progress">
+    <div class="wrapper">
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#thách-thức---kiểm-soát-thứ-tự-sử-dụng-công-cụ-trong-mcp">Thách thức - Kiểm soát thứ tự sử dụng công cụ trong MCP</a></li>
+    <li><a href="#hiểu-về-khám-phá-và-khởi-tạo-công-cụ-trong-mcp">Hiểu về khám phá và khởi tạo công cụ trong MCP</a></li>
+    <li><a href="#giải-pháp---quản-lý-thứ-tự-công-cụ-dựa-trên-token--một-mô-hình-mới-cho-ai-agent-trong-mcp">Giải pháp - Quản lý thứ tự công cụ dựa trên Token : Một mô hình mới cho AI Agent trong MCP</a>
+      <ul>
+        <li><a href="#triển-khai-cốt-lõi-">Triển khai cốt lõi :</a></li>
+        <li><a href="#hạn-chế-tiềm-ẩn-và-giải-pháp">Hạn chế tiềm ẩn và giải pháp</a></li>
+      </ul>
+    </li>
+    <li><a href="#tương-lai-của-mcp">Tương lai của MCP</a></li>
+    <li><a href="#kết-luận">Kết luận</a></li>
+    <li><a href="#tác-giả">Tác giả</a></li>
+  </ul>
+</nav>
+    </div>
+</div>
+
+                
+              </div>
+            </div>
+            
+        <div id="head-tags">
+        
+        </div>
+        
+        <div id="body-inner">
+          
+            <h1>
+              
+              Bài 5
+            </h1>
+          
+
+        
+
+
+
+	<h1 id="từ-tính-linh-hoạt-đến-framework--xây-dựng-máy-chủ-mcp-với-điều-phối-công-cụ-điều-khiển">Từ tính linh hoạt đến Framework : Xây dựng máy chủ MCP với điều phối công cụ điều khiển</h1>
+<p><strong>Tác giả :</strong> Kevon Mayers</p>
+<p><strong>Ngày đăng:</strong> 13 tháng 08 năm 2025</p>
+<p><strong>Danh mục:</strong> AWS DevOps &amp; Developer Productivity Blog</p>
+<hr>
+<p>[Giao thức MCP (Model Context Protocol)] là một giao thức được thiết kế để chuẩn hóa tương tác với các mô hình trí tuệ nhân tạo tạo sinh , giúp việc xây dựng và quản lý các ứng dụng AI trở nên dễ dàng hơn . MCP cung cấp một cách thống nhất để truyền tải ngữ cảnh tới các mô hình khác nhau , bất kể chúng được lưu trữ wor đâu hay được triển khai thế nào . Giao thức này đóng vai trò cầu nối giữa việc triển khai mô hình và phát triển ứng dụng bằng cách cung cấp một giao diện chung cho các tương tác với mô hình . Mặc dù giao thức này mang lại sự linh hoạt trong việc lựa chọn công cụ , nhưng việc kiểm soát thứ tự sử dụng công cụ vẫn là một thách thức lớn . Trong bài viết này , bạn sẽ tìm hiểu cách tôi thiết kế và tích hợp chức năng này vào máy chủ MCP của <a href="https://awslabs.github.io/mcp/servers/ccapi-mcp-server/">AWS Cloud Control API (CCAPI)</a> .</p>
+<h2 id="thách-thức---kiểm-soát-thứ-tự-sử-dụng-công-cụ-trong-mcp">Thách thức - Kiểm soát thứ tự sử dụng công cụ trong MCP</h2>
+<p>Khi nhắc đến MCP , bạn có thể nghĩ ngay đến sự lựa chọn . Một trong những lý do chính khiến bạn muốn sử dụng máy chủ MCP là để cho phép một mô hình ngôn ngữ lớn (LLM) thông qua các agens để truy cập vào một nhóm công cụ như đọc dữ liệu từ cơ sở dữ lieuejj , gửi email , hoặc các tác vụ tương tự . Tuy nhiên , MCP Framework hiện tại không cung cấp cơ chế gốc để kiểm soát thứ tự gọi các công cụ .</p>
+<p>Ví dụ , hãy xét hai công cụ : <strong>fetch_weather_data()</strong> và <strong>send_email()</strong> . Với việc LLM sử dụng máy chủ của bạn , có thể bạn sẽ muốn bắt buộc email được gửi phải bao gồm thông tin thời tiết hiện tại . Hoặc , một ví dụ khác , các công cụ <strong>getOrderId()</strong> và <strong>getOrderDetail()</strong> , trong đó <strong>OrderId</strong> sẽ được yêu cầu để sau đó lấy <strong>OrderDetail</strong> . Vì MCP hiện không có tùy chọn sắp xếp công cụ , nên việc áp dụng các phụ thuộc tuần tự này có thể gặp khó khăn .</p>
+<p>Các công cụ MCP được thiết kế để trở thành các hàm độc lập mà LLM có thể gọi khi cần . Không có khái niệm tích hợp nào về &ldquo;workflow&rdquo; hay &ldquo;sequence&rdquo; trong chính khuôn khổ MCP . Mỗi lệnh gọi công cụ được coi là một thao tác riêng biệt , không có kiến thức cố hữu về việc lệnh nào được thực hiện trước hoặc lệnh nào nên được thực hiện sau . Điều này có nghĩa là theo mặc định , LLM có thể gọi các công cụ của bạn theo bất kỳ thứ tự nào nó chọn , bất kể logical workflow nào mà bạn muốn .</p>
+<p>Mặc dù LLM nôi trội về khả năng ra quyết định linh hoạt , một số tình huống như quản lý cơ sở hạ tầng lại yêu cầu trình tự vận hành nghiêm ngặt . Điều này đặt ra một thách thức đặt biệt khi xây dựng máy chủ MCP : làm thế nào ddeer duy trì tính linh hoạt tự nhiên của LLM trong khi vẫn đảm bảo các phục thuộc tuần tự quan trọng ?</p>
+<p>Khi nghĩ về cơ sở hạ tầng dưới dạng Code (IaC) , bạn nghĩ đến khả năng lạp lại , tính nhất quản , quản lý phiên bản và CI/CD . Trong CI/CD bạn có một quy trình thiết lập :</p>
+<ol>
+<li>Tạo yêu cầu Pull Request</li>
+<li>Kích hoạt pipline CI/CD</li>
+<li>Chạy một loạt các bước như kiểm tra Code (linting) , kiểm tra bảo mật , kiểm tra đơn vị (unit test) , kiểm tra đầu cuối (end-to-end) , &hellip;</li>
+<li>Nếu bất kỳ bước nào thất bại , toàn bộ pipline sẽ dừng lại .</li>
+</ol>
+<p>Điều này đặt ra một thách thức với IaC và LLM . AI tạo sinh không mang tính xác định , nghĩa là cùng một câu hỏi không phải lúc nào cũng tạo ra cùng một phản hồi chính xác . Nếu kết quả sai lệch đáng kể so với mong đợi , nó được coi là ảo giác . Vậy , có thể làm gì để hướng dẫn LLM thực hiện những gì bạn muốn ? Hãy cùng tìm hiểu cách giải quyết vấn đề này trên máy chủ CCAPI MCP .</p>
+<h2 id="hiểu-về-khám-phá-và-khởi-tạo-công-cụ-trong-mcp">Hiểu về khám phá và khởi tạo công cụ trong MCP</h2>
+<p>Trước khi đi sâu vào giải pháp , điều quan trọng là phải hiểu cách máy chủ MCP giao tiếp với AI Agent . Trong quá trình khởi tạo , giao thức MCP tuân theo các giai đoạn vòng đời cụ thể , nơi các khả năng và công cụ được tìm ra .</p>
+<p>Model Context Protocol định nghĩa một vòng đời có cấu trúc cho các kết nối client-server nhằm đảm bảo khả năng đàm phán và phản lý trạng thái phù hợp .</p>
+<p><em>Hình</em></p>
+<p>Các giai đoạn này bao gồm :</p>
+<ol>
+<li>Khởi tạo : Đàm phán khả năng và thỏa thuận phiên bản giao thức</li>
+<li>Hoạt động : Giao tiếp giao thức bình thường</li>
+<li>Tắt : Kết thức kết nối bình thường</li>
+</ol>
+<p>Giai đoạn khởi tạo thiết lập khả năng tương thích giao thức và chia sẻ chi tiết triển khai . Đây là lúc một AI Agent tìm hiểu về các công cụ khả dụng thông qua định nghĩa lược đồ và nhận hướng dẫn sử dụng công cụ . Quá trình khưởi tạo này rất quan trọng đối với giải pháp , vì đây là nơi các AI Agent lần đầu tiên khám phá những công cụ khả dụng và cách sử dụng chúng . Trong giai ddaonj này ,client sẽ gửi thông tin về phiên bản giao thức , khả năng và chi tiết triển khai của mình . Đây là cách các công cụ như Amazon Q CLi nhận thông tin về phiên bản máy chủ MCP , các công cụ khả dụng và hướng dẫn sử dụng .</p>
+<p>_Note: để biết thêm thông tin về vòng đời của MCP , hãy xem <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle">tài liệu này</a></p>
+<h2 id="giải-pháp---quản-lý-thứ-tự-công-cụ-dựa-trên-token--một-mô-hình-mới-cho-ai-agent-trong-mcp">Giải pháp - Quản lý thứ tự công cụ dựa trên Token : Một mô hình mới cho AI Agent trong MCP</h2>
+<p><em>Hình</em></p>
+<p>MCP đặt ra một thách thức cụ thể : các công cụ không thể giao tiếp trực tiếp với nhau để thực thi . Máy chủ MCP CCAPI giải quyết vấn đề này thông qua mô hình trình nhắn tin mã thông báo được hiển thị ở trên</p>
+<h3 id="triển-khai-cốt-lõi-">Triển khai cốt lõi :</h3>
+<ol>
+<li>Cải tiến chức năng - <a href="https://gofastmcp.com/servers/tools">mcp.tool() decorator</a> biến đổi mỗi hàm thành một thực thể có khả năng hơn . Nó bao bọc hàm bằng một lược đồ xác định các đầu vào cần thiết và các quy tắc xác thực của chúng , đồng thời bảo toàn tài liệu chi tiết thông qua docstring . Mỗi hàm được cải tiến đều truyền đạt rõ ràng các yêu cầu của nó và cung cấp thông báo lỗi cụ thể khi các phụ thuộc không được đáp ứng .</li>
+<li>Khám phá sự phụ thuộc - Trong giai đoạn khởi tạo của vòng đời MCP , AI Agent (với tư cách là MCP Client ) nhận được bản đồ đầy đủ của tất cả các công cụ đã xác định và lược đồ của chúng từ máy chủ MCP . LLM , một phần của AI Agent , sử dụng các lược đồ này để hiểu các phụ thuộc thông qua cả mô tả tham số và các đối số đầu vào bắt buộc . Ví dụ , khi một công cụ yêu cầu một tham số được mô tả là &quot; Kết quả từ <strong>get_aws_session_info()</strong>&quot; và định nghĩa <strong>security_scan_token</strong> như là một tham số đầu vào bắt buộc trước khi tiếp tục . Sự kết hợp giữa văn bnr mô tả và các yêu cầu đầu vào rõ ràng này cho phép AI Agent thực thi các chuỗi như :</li>
+</ol>
+<p><strong>get_aws_session_info() -&gt; generate_infrastructure_code() -&gt; run_checkov() -&gt; create_resource()</strong></p>
+<ol start="3">
+<li>Kiểm soát xác thực Token - Máy chủ tạo và kiểm soát tất cả workflow tokens thông qua hệ thống lưu trữ server-side (_workflow_store) . Mỗi công cụ trong workflow đều tạo ra các tokens bảo mật bằng mật mã , và các thông báo này được lưu trữ trên máy chủ cùng với dữ liệu liên quan .</li>
+</ol>
+<p>AI Agent duy trì các tokens trong ngữ cảnh hội thoại của nó trong suốt workflow , chuyển chúng giữa các lần gọi công cụ . Vì lsy do bảo mạt , mỗi token được AI Agent sử dụng phải được xác thực với bộ nhớ mã thông báo của máy chủ . Vì các token có thời gian tồn tại ngắn , chúng được lưu trư trong bộ nhớ (RAM) và được quản lý chủ động bởi máy chủ MCP , máy chủ này sẽ xóa các tokens sau khi sử dụng để duy trì độ mới của tokens . Bất kỳ tokens nào còn lại sẽ tự động bị xóa khi quy trình máy chủ kết thúc hoặc khởi động lại . Nếu mã thong báo không tồn tại trong bộ nhớ của máy chủ ( do không hợp lệ hoặc đã được sử dụng ) , thao tác se ngay lập tức thất bị với lỗi . Việc xác thực này được thực hiện thống nhất trên tất cả các loại token , đảm bảo AI Agent không thể tạo hoặc sửa đổi tokens .</p>
+<p>Khi workflow tiến triển , các công cụ tiêu thụ các token hiện có và tạo ra các token mới . Ví dụ , khi <strong>explain()</strong> nhận được một <strong>properties_token</strong> , nó trước tiên xác thực rằng token này tồn tại và khớp với dư liệu trong _workflow_store , sau đó tiêu thụ nó và tạo ra một <strong>explained_properties_token</strong> mới . Điều này tạo ra một chuỗi thao tác an toàn bằng token , đảm bảo thứ tự workflow ( tạo -&gt; quét -&gt; tạo tài nguyên ) , với ác thực server-side ở mỗi bước .</p>
+<p>Kết quả là một hệ thống workflow có thể dự đoán với các biện pháp kiểm soát bảo mật mạnh mẽ - các token phải được tạo bởi máy chủ ở mỗi bước , đảm bảo tính toàn vẹn của quá trình quản lý cơ sở hạ tầng . Phương pháp này cung cấp khả năng <strong>thực thi workflow mạnh mẽ</strong> trong phạm vi chức năng hiện tại của FastMCP framework . Mặc dù <strong>các phụ thuộc được định nghĩa rõ ràng</strong> giống như **@mcp.tool(depends_on=[&ldquo;run_checkov&rdquo;]) như đã đề cập đến trong <a href="https://github.com/jlowin/fastmcp/issues/811">GitHub Issue này</a> se là lý tưởng và hy vọng có thể được bổ sung vào các phiên bản FastMCP trong tương lai , phương pháp dựa trên token hiện tại với tên tham số mô tả và xác thực rõ ràng cung cấp thứ tự công cụ đáng tin cậy mà các LLM luôn tuân theo mfa không gây nhầm lẫn .</p>
+<h3 id="hạn-chế-tiềm-ẩn-và-giải-pháp">Hạn chế tiềm ẩn và giải pháp</h3>
+<h2 id="tương-lai-của-mcp">Tương lai của MCP</h2>
+<h2 id="kết-luận">Kết luận</h2>
+<h2 id="tác-giả">Tác giả</h2>
+
+
+
+
+
+<footer class=" footline" >
+	
+</footer>
+
+        
+        </div> 
+        
+
+      </div>
+
+    <div id="navigation">
+        
+        
+        
+        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+        
+        
+
+
+	 
+	 
+		
+			<a class="nav nav-prev" href="/vi/3-translated-blog/3.4-blog4/" title="Bài 4"> <i class="fa fa-chevron-left"></i></a>
+		
+		
+			<a class="nav nav-next" href="/vi/3-translated-blog/3.6-blog6/" title="Bài 6" style="margin-right: 0px;"><i class="fa fa-chevron-right"></i></a>
+		
+	
+    </div>
+
+    </section>
+    
+    <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
+      <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
+    </div>
+    <script src="/js/clipboard.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.min.js?1758520064"></script>
+    <script src="/js/perfect-scrollbar.jquery.min.js?1758520064"></script>
+    <script src="/js/jquery.sticky.js?1758520064"></script>
+    <script src="/js/featherlight.min.js?1758520064"></script>
+    <script src="/js/highlight.pack.js?1758520064"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="/js/modernizr.custom-3.6.0.js?1758520064"></script>
+    <script src="/js/learn.js?1758520064"></script>
+    <script src="/js/hugo-learn.js?1758520064"></script>
+
+    <link href="/mermaid/mermaid.css?1758520064" rel="stylesheet" />
+    <script src="/mermaid/mermaid.js?1758520064"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-158079754-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+  </body>
+</html>
